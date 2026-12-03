@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 8.0.3"
+gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
@@ -50,7 +50,7 @@ group :development, :test do
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 
-  gem "rspec-rails", "~> 8.0.2"
+  gem "rspec-rails", "~> 8.1.0"
   gem "factory_bot_rails"
   gem "shoulda-matchers"
   gem "rails-controller-testing"
@@ -91,7 +91,7 @@ gem "ransack"
 gem "pagy", "~> 9.4"
 gem "money-rails", "~> 1.12"
 gem "stripe"
-gem "active_storage_validations", "~> 3.0"
+gem "active_storage_validations", "~> 4.0"
 gem "prawn"
 gem "prawn-html"
 gem "chartkick"

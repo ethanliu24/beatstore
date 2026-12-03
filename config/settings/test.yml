@@ -1,4 +1,8 @@
 host: "<%= ENV.fetch("APP_HOST", "localhost") %>"
+email:
+  producer: "<%= ENV.fetch("PRODUCER_EMAIL", "producer@example.test") %>"
+  sender: "<%= ENV.fetch("MAILER_SENDER", "noreply@example.test") %>"
+  error: "<%= ENV.fetch("ERROR_MAIL_SENDER", "errors@example.test") %>"
 stripe:
   public_key: "pk_test"
   secret_key: "sk_test"
