@@ -12,7 +12,9 @@ module BackUps
           raise ArgumentError, "<backup> data dump is not successful"
         end
 
-        return unless File.exist?(backup.path)
+        unless File.exist?(backup.path)
+          raise Errno::ENOENT, backup.path
+        end
 
         File.delete(backup.path)
 

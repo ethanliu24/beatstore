@@ -30,7 +30,7 @@ RSpec.describe BackUps::PerformSnapshotBackupService do
     allow(BackUps::CleanUpBackupArtifactsService)
       .to receive(:call)
 
-    allow(Rails.error).to receive(:handle).and_yield
+    allow(Rails.error).to receive(:report)
   end
 
   describe "#call" do
@@ -52,8 +52,6 @@ RSpec.describe BackUps::PerformSnapshotBackupService do
     end
 
     context "when backup succeeds" do
-      let(:backup_ok) { true }
-
       it "uploads the backup" do
         service.call(db_key)
 
@@ -84,36 +82,34 @@ RSpec.describe BackUps::PerformSnapshotBackupService do
 
     context "when backup fails" do
       before do
-        expect(backup).to receive(:ok?).and_return(false)
+        allow(backup).to receive(:ok?).and_return(false)
       end
 
-      it "raises SnapshotBackupFailed" do
-        expect {
-          service.call(db_key)
-        }.to raise_error(described_class::SnapshotBackupFailed, "backup file dump result not ok")
+      it "reports the dump failure" do
+        service.call(db_key)
+
+        expect(Rails.error).to have_received(:report).with(
+          an_instance_of(described_class::SnapshotBackupFailed)
+        ) do |reported|
+          expect(reported.message).to eq("backup file dump result not ok")
+        end
       end
 
       it "does not upload" do
-        expect {
-          service.call(db_key)
-        }.to raise_error(described_class::SnapshotBackupFailed)
+        service.call(db_key)
 
         expect(upload_service).not_to have_received(:call)
       end
 
-      it "cleans up backup artifacts" do
-        expect {
-          service.call(db_key)
-        }.to raise_error(described_class::SnapshotBackupFailed)
+      it "skips cleanup when there is no successful dump" do
+        service.call(db_key)
 
-        expect(BackUps::CleanUpBackupArtifactsService).to have_received(:call).with(backup)
+        expect(BackUps::CleanUpBackupArtifactsService).not_to have_received(:call)
       end
 
       it "increments failed metrics" do
         expect {
-          expect {
-            service.call(db_key)
-          }.to raise_error(described_class::SnapshotBackupFailed)
+          service.call(db_key)
         }.to change(Metric, :count).by(1)
 
         metric = Metric.last
@@ -124,27 +120,27 @@ RSpec.describe BackUps::PerformSnapshotBackupService do
     end
 
     context "when upload raises an exception" do
-      let(:backup_ok) { true }
       let(:error) { StandardError.new("upload failed") }
 
       before do
         allow(upload_service).to receive(:call).and_raise(error)
       end
 
-      it "handles the error through Rails.error.handle" do
-        expect(Rails.error).to receive(:handle).and_yield
+      it "reports the upload failure with the original cause" do
+        service.call(db_key)
 
-        expect {
-          service.call(db_key)
-        }.to raise_error(error)
+        expect(Rails.error).to have_received(:report).with(
+          an_instance_of(described_class::SnapshotBackupFailed)
+        ) do |reported|
+          expect(reported.message).to eq("upload failed")
+          expect(reported.cause).to equal(error)
+        end
       end
 
       it "still cleans up artifacts" do
-        expect {
-          service.call(db_key)
-        }.to raise_error(error)
+        service.call(db_key)
 
-        expect(BackUps::CleanUpBackupArtifactsService).to have_received(:call)
+        expect(BackUps::CleanUpBackupArtifactsService).to have_received(:call).with(backup)
       end
     end
   end

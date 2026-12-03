@@ -29,7 +29,7 @@ module BackUps
             db_key:
           })
         ensure
-          CleanUpBackupArtifactsService.call(backup)
+          CleanUpBackupArtifactsService.call(backup) if backup&.ok?
         end
       rescue SnapshotBackupFailed => e
         Metric.track(Metrics::Name::PERFORM_SNAPSHOT_BACKUP_RESULT, tags: {
