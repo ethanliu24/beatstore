@@ -15,9 +15,16 @@ development:
     <<: *metrics_clean_up
   weekly_backup:
     <<: *weekly_backup
+  reap_discarded_tracks: &reap_discarded_tracks
+    description: "Permanently deletes tracks discarded for at least 30 days."
+    class: Recurring::ReapDiscardedTracksJob
+    queue: low
+    schedule: every day at 3am UTC
 
 production:
   metrics_clean_up:
     <<: *metrics_clean_up
   weekly_backup:
     <<: *weekly_backup
+  reap_discarded_tracks:
+    <<: *reap_discarded_tracks

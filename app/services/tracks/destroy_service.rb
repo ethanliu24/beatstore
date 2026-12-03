@@ -2,9 +2,11 @@
 
 module Tracks
   class DestroyService
-    def self.call(track:)
+    def self.call(track:, discarded_by: nil)
       Track.transaction do
-        discarded_track = Track.discarded.lock.find_by(id: track.id)
+        scope = Track.discarded
+        scope = scope.where(discarded_at: ..discarded_by) if discarded_by
+        discarded_track = scope.lock.find_by(id: track.id)
         next false unless discarded_track
 
         pending_purchases = OrderItem.joins(:order).merge(Order.pending)
