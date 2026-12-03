@@ -96,7 +96,7 @@ module UserSession
       username:,
       display_name: username,
       role: User.roles[:guest],
-      email: "#{username}@example.com",
+      email: "#{username}@#{Settings.host}.com",
       password: pw,
       password_confirmation: pw,
       confirmed_at: Time.current
