@@ -123,6 +123,12 @@ Rails.application.routes.draw do
 
       # clean ups
       get :metrics_clean_up_finished
+
+      # back ups
+      get :backup_pg_dump_result
+      get :backup_google_drive_upload_result
+      get :clean_up_backup_artifact_result
+      get :perform_snapshot_backup_result
     end
   end
 

@@ -2,7 +2,7 @@
 
 <div class="flex flex-col justify-start items-center gap-8 w-full">
   <%= render Admin::MetricSectionComponent.new(
-    title: t("metrics.index.sections.payments_and_fulfillment")
+    title: t("admin.metrics.index.sections.payments_and_fulfillment")
   ) do |section| %>
     <% section.with_charts do %>
       <div class="grid grid-cols-2 gap-x-4 gap-y-8 auto-rows-min">
@@ -23,13 +23,38 @@
   <% end %>
 
   <%= render Admin::MetricSectionComponent.new(
-    title: t("metrics.index.sections.clean_ups")
+    title: t("admin.metrics.index.sections.clean_ups")
   ) do |section| %>
     <% section.with_charts do %>
       <div class="grid grid-cols-1 gap-x-4 gap-y-8 auto-rows-min">
         <div>
           <%= column_chart api_metrics_metrics_clean_up_finished_path(window:),
             title: Metrics::Name::METRICS_CLEAN_UP_FINISHED, ytitle: "Records deleted" %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= render Admin::MetricSectionComponent.new(
+    title: t("admin.metrics.index.sections.backups")
+  ) do |section| %>
+    <% section.with_charts do %>
+      <div class="grid grid-cols-2 gap-x-4 gap-y-8 auto-rows-min">
+        <div>
+          <%= pie_chart api_metrics_backup_pg_dump_result_path(window:),
+            title: Metrics::Name::BACKUP_PG_DUMP_RESULT %>
+        </div>
+        <div>
+          <%= pie_chart api_metrics_backup_google_drive_upload_result_path(window:),
+            title: Metrics::Name::BACKUP_GOOGLE_DRIVE_UPLOAD_RESULT %>
+        </div>
+        <div>
+          <%= pie_chart api_metrics_clean_up_backup_artifact_result_path(window:),
+            title: Metrics::Name::CLEAN_UP_BACKUP_ARTIFACT_RESULT %>
+        </div>
+        <div>
+          <%= pie_chart api_metrics_perform_snapshot_backup_result_path(window:),
+            title: Metrics::Name::PERFORM_SNAPSHOT_BACKUP_RESULT %>
         </div>
       </div>
     <% end %>

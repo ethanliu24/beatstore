@@ -342,6 +342,7 @@ en:
         page_subtitle: "See metrics here"
         sections:
           payments_and_fulfillment: "Payments & Fulfillment"
+          backups: "Database Backups"
           clean_ups: "Clean Ups"
 
   users:
