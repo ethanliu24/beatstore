@@ -1,9 +1,8 @@
 <% if tracks.any? %>
   <div class="flex justify-center items-center">
     <div class="admin-track-list-container">
-      <% @tracks.each_with_index do |track, i| %>
-        <% dropdown_position = "top-end" %>
-        <%= render Admin::TrackComponent.new(track:, options: { dropdown_position: }) %>
+      <% tracks.each do |track| %>
+        <%= render Admin::TrackComponent.new(track:, options: { dropdown_position: "top-end" }) %>
       <% end %>
     </div>
   </div>
@@ -12,6 +11,6 @@
   </div>
 <% else %>
   <p class="text-center my-10 font-light italic text-secondary-txt">
-    <%= t("admin.tracks.no_tracks_found") %>
+    <%= t("admin.track.no_tracks_found") %>
   </p>
 <% end %>

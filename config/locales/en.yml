@@ -232,6 +232,9 @@ en:
       no_tracks_found: "No tracks found."
       index:
         tab_title: "Tracks"
+      discarded:
+        title: "Deleted tracks"
+        subtitle: "Restore or permanently delete tracks."
       new:
         tab_title: "Create Track"
       edit:
@@ -242,6 +245,15 @@ en:
         success: "Track was successfully updated."
       destroy:
         success: "Track was successfully deleted."
+      restore:
+        action: "Restore"
+        success: "Track was successfully restored."
+      hard_delete:
+        action: "Permanently delete"
+        confirm: "Permanently delete this track and its files?"
+        success: "Track was permanently deleted."
+        pending_checkout: "This track is part of a pending checkout and cannot be permanently deleted yet."
+        track_changed: "This track is no longer in Deleted tracks."
       error:
         invalid_share_sum: "The sum of profit and publishing shares must be less than or equal to 100."
         unmatching_license_file_delivered: "The licenses requires %{required_files}, but relevant files are not uploaded."

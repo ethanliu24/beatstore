@@ -90,6 +90,122 @@ RSpec.describe Admin::TracksController, type: :request, admin: true do
     end
   end
 
+  describe "GET /discarded" do
+    it "shows only deleted tracks and links both lists" do
+      kept = create(:track, title: "Kept track")
+      discarded = create(:track, title: "Discarded track")
+      discarded.discard!
+
+      get admin_tracks_path
+      index = Capybara.string(response.body)
+      expect(index).to have_css("#track_#{kept.id}")
+      expect(index).not_to have_css("#track_#{discarded.id}")
+      expect(index).to have_css("a.button-secondary[href='#{discarded_admin_tracks_path}']")
+
+      get discarded_admin_tracks_path
+      expect(response).to have_http_status(:ok)
+      page = Capybara.string(response.body)
+      expect(page).to have_css("#track_#{discarded.id}")
+      expect(page).not_to have_css("#track_#{kept.id}")
+      expect(page).to have_link(I18n.t("admin.track.back_to_tracks"), href: admin_tracks_path)
+      expect(page).to have_css("form[action='#{discarded_admin_tracks_path}']")
+      expect(page).to have_css("form[action='#{restore_admin_track_path(discarded)}']")
+      expect(page).to have_css("form[action='#{hard_delete_admin_track_path(discarded)}'][data-turbo-confirm]")
+    end
+
+    it "keeps filtered Turbo results scoped to discarded tracks" do
+      kept = create(:track, title: "Match kept")
+      matching = create(:track, title: "Match discarded")
+      other = create(:track, title: "Other discarded")
+      matching.discard!
+      other.discard!
+
+      get discarded_admin_tracks_path, params: { q: { title_cont: "Match" } }, headers: { "Turbo-Frame" => "track-list" }
+
+      expect(response).to have_http_status(:ok)
+      expect(response).to render_template(partial: "admin/tracks/_list")
+      page = Capybara.string(response.body)
+      expect(page).to have_css("#track_#{matching.id}")
+      expect(page).not_to have_css("#track_#{kept.id}, #track_#{other.id}")
+    end
+  end
+
+  describe "PATCH /restore" do
+    it "returns the track to the active list with its original file" do
+      track = create(:track)
+      cover = track.cover_photo.blob
+      track.discard!
+
+      patch restore_admin_track_path(track)
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(discarded_admin_tracks_path)
+      expect(track.reload).to be_kept
+      expect(track.cover_photo.blob).to eq(cover)
+
+      follow_redirect!
+      expect(Capybara.string(response.body)).not_to have_css("#track_#{track.id}")
+      get admin_tracks_path
+      expect(Capybara.string(response.body)).to have_css("#track_#{track.id}")
+    end
+
+    it "returns 404 for a track that has not been discarded" do
+      track = create(:track)
+
+      patch restore_admin_track_path(track)
+
+      expect(response).to have_http_status(:not_found)
+      expect(track.reload).to be_kept
+    end
+  end
+
+  describe "DELETE /hard_delete" do
+    include ActiveJob::TestHelper
+
+    it "permanently deletes a discarded track and purges its stored file" do
+      track = create(:track)
+      cover = track.cover_photo.blob
+      free_download = create(:free_download, track:)
+      track.discard!
+
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob) do
+        delete hard_delete_admin_track_path(track)
+      end
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(discarded_admin_tracks_path)
+      expect(Track.exists?(track.id)).to be(false)
+      expect(ActiveStorage::Blob.exists?(cover.id)).to be(false)
+      expect(cover.service.exist?(cover.key)).to be(false)
+
+      get get_free_download_path(free_download)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "keeps the discarded track if a pending checkout references it" do
+      track = create(:track)
+      create(:order_item, product_snapshot: { id: track.id })
+      track.discard!
+
+      delete hard_delete_admin_track_path(track)
+
+      expect(response).to redirect_to(discarded_admin_tracks_path)
+      expect(flash[:alert]).to eq(I18n.t("admin.track.hard_delete.pending_checkout"))
+      expect(track.reload).to be_discarded
+      expect(track.cover_photo).to be_attached
+      expect(ActiveStorage::PurgeJob).not_to have_been_enqueued
+    end
+
+    it "returns 404 for a track that has not been discarded" do
+      track = create(:track)
+
+      delete hard_delete_admin_track_path(track)
+
+      expect(response).to have_http_status(:not_found)
+      expect(track.reload).to be_kept
+    end
+  end
+
   describe "GET /new" do
     it "renders a successful response" do
       get new_admin_track_url
@@ -806,6 +922,21 @@ RSpec.describe Admin::TracksController, type: :request, admin: true do
   end
 
   describe "admin paths", authorization_test: true do
+    it "restricts the deleted list, restore, and hard delete to admins" do
+      track = create(:track)
+      track.discard!
+
+      get discarded_admin_tracks_path
+      expect(response).to redirect_to(root_path)
+
+      patch restore_admin_track_path(track)
+      expect(response).to redirect_to(root_path)
+
+      delete hard_delete_admin_track_path(track)
+      expect(response).to redirect_to(root_path)
+      expect(track.reload).to be_discarded
+    end
+
     it "only allows admin at GET /index" do
       get admin_tracks_url
       expect(response).to redirect_to(root_path)

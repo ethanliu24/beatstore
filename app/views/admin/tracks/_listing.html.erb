@@ -1,0 +1,9 @@
+<%= render "filters/tracks", q: @q, url: url, options: { render_sort: true, render_visibility: true } %>
+
+<div class="w-full flex justify-start mt-8 mb-3">
+  <%== pagy_info(@pagy) %>
+</div>
+
+<div id="tracks" class="min-w-full">
+  <%= render "admin/tracks/list", tracks: @tracks %>
+</div>

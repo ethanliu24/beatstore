@@ -4,18 +4,15 @@ module Admin
   class TracksController < Admin::BaseController
     PAGINATION_LIMIT = 8
 
-    before_action :set_track, except: [ :index, :new, :create ]
+    before_action :set_track, only: [ :edit, :update, :destroy ]
     before_action :load_licenses, only: [ :new, :edit, :create, :update ]
 
     def index
-      base_scope = Track.kept.order(created_at: :desc)
-      @q = base_scope.ransack(params[:q], auth_object: current_user)
-      queried_tracks = @q.result(distinct: true).includes(:tags)
-      @pagy, @tracks = pagy(queried_tracks, limit: PAGINATION_LIMIT)
+      list_tracks(Track.kept)
+    end
 
-      if turbo_or_xhr_request?
-        render partial: "admin/tracks/list", locals: { tracks: @tracks }
-      end
+    def discarded
+      list_tracks(Track.discarded)
     end
 
     def new
@@ -59,7 +56,36 @@ module Admin
       redirect_to admin_tracks_path, status: :see_other, notice: t("admin.track.destroy.success")
     end
 
+    def restore
+      Track.transaction do
+        Track.discarded.lock.find(params[:id]).undiscard!
+      end
+
+      redirect_to discarded_admin_tracks_path, status: :see_other, notice: t("admin.track.restore.success")
+    end
+
+    def hard_delete
+      track = Track.discarded.find(params[:id])
+
+      if Tracks::DestroyService.call(track:)
+        redirect_to discarded_admin_tracks_path, status: :see_other, notice: t("admin.track.hard_delete.success")
+      else
+        message = Track.discarded.exists?(track.id) ? :pending_checkout : :track_changed
+        redirect_to discarded_admin_tracks_path, status: :see_other, alert: t("admin.track.hard_delete.#{message}")
+      end
+    end
+
     private
+
+    def list_tracks(scope)
+      @q = scope.order(created_at: :desc).ransack(params[:q], auth_object: current_user)
+      queried_tracks = @q.result(distinct: true).includes(:tags)
+      @pagy, @tracks = pagy(queried_tracks, limit: PAGINATION_LIMIT)
+
+      if turbo_or_xhr_request?
+        render partial: "admin/tracks/list", locals: { tracks: @tracks }
+      end
+    end
 
     def set_track
       @track = Track.kept.find(params[:id])
