@@ -34,6 +34,20 @@ RSpec.describe Tracks::DestroyService, type: :service do
     expect(ActiveStorage::PurgeJob).not_to have_been_enqueued
   end
 
+  it "rechecks the cutoff if a selected track was restored and discarded again" do
+    track = create(:track)
+    travel_to(31.days.ago) { track.discard! }
+    Track.find(track.id).tap do |current_track|
+      current_track.undiscard!
+      current_track.discard!
+    end
+
+    expect(described_class.call(track:, discarded_by: 30.days.ago)).to be(false)
+    expect(track.reload).to be_discarded
+    expect(track.cover_photo).to be_attached
+    expect(ActiveStorage::PurgeJob).not_to have_been_enqueued
+  end
+
   it "waits for a pending checkout and preserves the completed order's snapshot and files" do
     track = create(:track)
     blob = track.cover_photo.blob
