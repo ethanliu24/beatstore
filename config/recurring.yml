@@ -7,6 +7,8 @@ defaults: &metrics_clean_up
 development:
   metrics_clean_up:
     <<: *metrics_clean_up
+  weekly_backup:
+    <<: *weekly_backup
 
 production:
   metrics_clean_up:
