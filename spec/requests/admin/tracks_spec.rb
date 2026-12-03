@@ -172,6 +172,92 @@ RSpec.describe Admin::TracksController, type: :request, admin: true do
   end
 
   describe "PUT /update" do
+    include ActiveJob::TestHelper
+
+    it "purges all six replaced files without leaving unattached blobs" do
+      track = create(:track_with_files)
+      old_blobs = ActiveStorage::Attachment.where(record: track).includes(:blob).to_h do |attachment|
+        [ attachment.name, attachment.blob ]
+      end
+      expect(old_blobs.keys).to match_array(%w[tagged_mp3 untagged_mp3 untagged_wav track_stems project cover_photo])
+      existing_unattached_ids = ActiveStorage::Blob.unattached.ids
+
+      direct_uploads = old_blobs.except("cover_photo").transform_values do |blob|
+        File.open(file_fixture("tracks/#{blob.filename}")) do |file|
+          ActiveStorage::Blob.create_and_upload!(io: file, filename: "new-#{blob.filename}", content_type: blob.content_type)
+        end
+      end
+      uploads = direct_uploads.transform_values(&:signed_id).merge(
+        cover_photo: fixture_file_upload("tracks/cover_photo.png", "image/png"),
+        remove_tagged_mp3: "1"
+      )
+
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob) do
+        put admin_track_url(track), params: { track: uploads }
+      end
+
+      expect(response).to redirect_to(track_url(id: track.slug_param, format: :html))
+      track.reload
+      direct_uploads.each do |name, blob|
+        expect(track.public_send(name).blob).to eq(blob)
+      end
+      old_blobs.each do |name, original|
+        replacement = track.public_send(name).blob
+        expect(replacement.key).not_to eq(original.key)
+        expect(replacement.service.exist?(replacement.key)).to be(true)
+        expect(ActiveStorage::Blob.exists?(original.id)).to be(false)
+        expect(original.service.exist?(original.key)).to be(false)
+      end
+      expect(ActiveStorage::Blob.unattached.ids).to match_array(existing_unattached_ids)
+    end
+
+    it "keeps the original files and licenses and never stores a multipart replacement when validation fails" do
+      track = create(:track_with_files)
+      license = create(:license)
+      track.licenses << license
+      originals = [ track.tagged_mp3.blob, track.cover_photo.blob ]
+      cover = fixture_file_upload("tracks/cover_photo.png", "image/png")
+
+      expect(ActiveStorage::Blob.service).not_to receive(:upload)
+      expect do
+        put admin_track_url(track), params: {
+          track: { title: "", remove_tagged_mp3: "1", cover_photo: cover, license_ids: [ "" ] }
+        }
+      end.not_to change(ActiveStorage::Blob, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      track.reload
+      expect(track.licenses).to contain_exactly(license)
+      expect([ track.tagged_mp3.blob, track.cover_photo.blob ]).to eq(originals)
+      originals.each { |blob| expect(blob.service.exist?(blob.key)).to be(true) }
+      expect(ActiveStorage::PurgeJob).not_to have_been_enqueued
+    end
+
+    it "keeps a replaced blob until the last track detaches it" do
+      track = create(:track_with_files)
+      shared_blob = track.tagged_mp3.blob
+      other_track = Track.create!(valid_attributes.merge(tagged_mp3: shared_blob))
+      replacement = fixture_file_upload("tracks/tagged_mp3.mp3", "audio/mpeg")
+
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob) do
+        put admin_track_url(track), params: { track: { tagged_mp3: replacement } }
+      end
+
+      expect(response).to have_http_status(:see_other)
+      expect(track.reload.tagged_mp3.blob).not_to eq(shared_blob)
+      expect(other_track.reload.tagged_mp3.blob).to eq(shared_blob)
+      expect(shared_blob.service.exist?(shared_blob.key)).to be(true)
+
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob) do
+        put admin_track_url(other_track), params: { track: { remove_tagged_mp3: "1" } }
+      end
+
+      expect(response).to have_http_status(:see_other)
+      expect(other_track.reload.tagged_mp3).not_to be_attached
+      expect(ActiveStorage::Blob.exists?(shared_blob.id)).to be(false)
+      expect(shared_blob.service.exist?(shared_blob.key)).to be(false)
+    end
+
     context "with valid parameters" do
       let(:new_attributes) {
         {
@@ -224,9 +310,16 @@ RSpec.describe Admin::TracksController, type: :request, admin: true do
         track = create(:track_with_files)
         license = create(:license)
         track.licenses << license
+        blob = track.untagged_mp3.blob
 
-        put admin_track_url(track), params: { track: purge_params }
+        perform_enqueued_jobs(only: ActiveStorage::PurgeJob) do
+          put admin_track_url(track), params: { track: purge_params }
+        end
+
         expect(response).to redirect_to(track_path(id: track.slug_param, format: :html))
+        expect(track.reload.untagged_mp3).not_to be_attached
+        expect(ActiveStorage::Blob.exists?(blob.id)).to be(false)
+        expect(blob.service.exist?(blob.key)).to be(false)
       end
 
       it "updates if there are deleted files but there are no selected licenses after" do
@@ -277,19 +370,21 @@ RSpec.describe Admin::TracksController, type: :request, admin: true do
   end
 
   describe "DELETE /destroy" do
-    it "discards the requested track" do
-      track = create(:track)
-      id = track.id
+    include ActiveJob::TestHelper
+
+    it "discards the requested track and preserves its stored files" do
+      track = create(:track_with_files)
+      blobs = ActiveStorage::Attachment.where(record: track).map(&:blob)
 
       expect { delete admin_track_url(track) }.not_to change(Track, :count)
 
-      track.reload
-
       expect(response).to have_http_status(:see_other)
-      expect(track.discarded?).to be(true)
-      expect(track.discarded_at).not_to be_nil
-      expect(Track.kept).not_to include(track)
-      expect(Track.find(id)).to eq(track)
+      expect(track.reload).to be_discarded
+      expect(ActiveStorage::Attachment.where(record: track).map(&:blob)).to match_array(blobs)
+      expect(ActiveStorage::PurgeJob).not_to have_been_enqueued
+      blobs.each do |blob|
+        expect(blob.service.exist?(blob.key)).to be(true)
+      end
     end
 
     it "redirects to the tracks list" do

@@ -19,6 +19,7 @@ export default class extends Controller {
       return;
     }
 
+    this.removeFieldTarget.value = "0";
     this.uploadedTarget.classList.remove("text-secondary-txt");
     this.uploadedTarget.classList.add("text-accent");
     this.fileNameTarget.innerHTML = uploadedFile.name;

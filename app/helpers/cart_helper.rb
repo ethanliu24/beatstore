@@ -42,15 +42,12 @@ module CartHelper
   end
 
   def cart_item_product_title(cart_item)
-    return unless cart_item.available?
+    return unless cart_item.product_type == Track.name
 
-    case cart_item.product_type
-    when Track.name
-      track = cart_item.product
-      link_to(track.title, track_path(id: track.slug_param))
-    else
-      ""
-    end
+    track = cart_item.product
+    return track&.title unless cart_item.available?
+
+    link_to(track.title, track_path(id: track.slug_param))
   end
 
   def cart_item_track_files_delivered(cart_item)
