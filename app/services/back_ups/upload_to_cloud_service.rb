@@ -83,10 +83,11 @@ module BackUps
 
     def build_google_drive
       google_drive = Google::Apis::DriveV3::DriveService.new
+      backup_oauth = Settings.google.api.oauth.backup
       credentials = Google::Auth::UserRefreshCredentials.new(
-        client_id: Settings.google.api.oauth.client_id,
-        client_secret: Settings.google.api.oauth.client_secret,
-        refresh_token: Settings.google.api.oauth.google_drive_refresh_token,
+        client_id: backup_oauth.client_id,
+        client_secret: backup_oauth.client_secret,
+        refresh_token: backup_oauth.google_drive_refresh_token,
         scope: API_SCOPE
       )
 

@@ -14,9 +14,10 @@ oauth2:
 google:
   api:
     oauth:
-      client_id: "client_id"
-      client_secret: "secret"
-      google_drive_refresh_token: "refresh_token"
+      backup:
+        client_id: "client_id"
+        client_secret: "secret"
+        google_drive_refresh_token: "refresh_token"
 backup:
   google_drive:
     folders:
