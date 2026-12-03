@@ -73,7 +73,7 @@ group :test do
 end
 
 gem "tailwindcss-ruby", "~> 4.3"
-gem "tailwindcss-rails", "~> 4.6"
+gem "tailwindcss-rails", "~> 4.7"
 gem "rails_icons", "~> 1.9"
 gem "view_component", "~> 4.12"
 gem "cocoon"
