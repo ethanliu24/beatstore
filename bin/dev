@@ -8,6 +8,11 @@ fi
 # Default to port 3000 if not specified
 export PORT="${PORT:-3000}"
 
+# Avoid a crash in the pg gem during GSS negotiation on macOS.
+if [ "$(uname -s)" = "Darwin" ]; then
+  export PGGSSENCMODE="${PGGSSENCMODE:-disable}"
+fi
+
 # Let the debug gem allow remote connections,
 # but avoid loading until `debugger` is called
 export RUBY_DEBUG_OPEN="true"
