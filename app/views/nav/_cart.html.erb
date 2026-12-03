@@ -1,5 +1,5 @@
-<% cart = current_cart %>
-<% item_count = cart&.total_items || 0 %>
+<% items = current_cart&.items || [] %>
+<% item_count = items.size %>
 <div class="p-4 text-gray-900 dark:text-white w-70 min-w-70 max-w-70 select">
   <div class="text-[1rem] mb-4"><%= t("cart.nav.title", count: item_count) %></div>
 
@@ -11,7 +11,8 @@
     </div>
   <% else %>
     <div class="flex flex-col justify-start items-center gap-2 w-full max-h-[50vh] overflow-scroll transparent-scrollbar-background">
-      <% cart.available_items.each do |item| %>
+      <% items.each do |item| %>
+        <% available = item.available? %>
         <div class="flex justify-between items-center gap-2 w-full">
           <div class="w-10 h-10 aspect-square">
             <% if cart_item_has_photo?(item) %>
@@ -23,19 +24,23 @@
             <% end %>
           </div>
           <div class="flex-1 flex flex-col justify-between items-start truncate">
-            <p class="truncate w-full"><%= cart_item_product_title(item) %></p>
-            <div class="flex justify-start items-center gap-1 truncate w-full text-[0.6rem] font-light text-secondary-txt">
-              <p><%= item.product_type %></p>
-              <%= seperator_char_ui %>
-              <p><%= item.license.title %></p>
-            </div>
+            <% if (title = cart_item_product_title(item)).present? %>
+              <p class="truncate w-full"><%= title %></p>
+            <% end %>
+            <% if available %>
+              <div class="flex justify-start items-center gap-1 truncate w-full text-[0.6rem] font-light text-secondary-txt">
+                <p><%= item.product_type %></p>
+                <%= seperator_char_ui %>
+                <p><%= item.license.title %></p>
+              </div>
+            <% else %>
+              <p class="text-xs text-error"><%= t("cart.item_unavailable") %></p>
+            <% end %>
           </div>
-          <div>
-            <%= item.license.price.format %>
-          </div>
+          <%= content_tag :div, item.license.price.format if available %>
           <div class="flex justify-center items-center">
             <%= link_to cart_item_path(item), data: { turbo_method: "delete" },
-              class: "text-center cursor-pointer" do %>
+              class: "text-center cursor-pointer", aria: { label: t("cart.show.item.remove") } do %>
               <%= icon "x", class: "w-4 w-4" %>
             <% end %>
           </div>

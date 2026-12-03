@@ -101,7 +101,7 @@ RSpec.describe Cart, type: :model do
   end
 
   describe "#items" do
-    it "should not return unavailable items" do
+    it "keeps unavailable items visible while excluding them from checkout" do
       user = create(:user)
       track = create(:track)
       license = create(:license)
@@ -114,7 +114,8 @@ RSpec.describe Cart, type: :model do
       license.discard!
       license.reload
 
-      expect(user.cart.items.count).to eq(0)
+      expect(user.cart.items).to eq([ cart_item ])
+      expect(user.cart.available_items).to be_empty
     end
   end
 end

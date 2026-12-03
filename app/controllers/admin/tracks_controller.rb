@@ -42,26 +42,15 @@ module Admin
     end
 
     def update
-      begin
-        if track_valid_after_file_change?
-          if @track.update(sanitize_track_params)
-            purge_files(@track, purge_params)
-            redirect_to track_path(id: @track.slug_param, format: :html),
-              notice: t("admin.track.update.success"),
-              status: :see_other
-            return
-          end
-        end
-
-        # dedup any errors after sandbox
-        base_errors = @track.errors[:base].uniq
-        @track.errors.delete(:base)
-        base_errors.each { |msg| @track.errors.add(:base, msg) }
-        render :edit, status: :unprocessable_content
-      rescue ArgumentError => e
-        @track.errors.add(:base, "Update Failed: #{e}")
-        render :edit, status: :unprocessable_content
-      end
+      @track.with_lock(requires_new: true) { @track.update!(track_update_params) }
+      redirect_to track_path(id: @track.slug_param, format: :html),
+        notice: t("admin.track.update.success"),
+        status: :see_other
+    rescue ActiveRecord::RecordInvalid
+      render :edit, status: :unprocessable_content
+    rescue ArgumentError => e
+      @track.errors.add(:base, "Update Failed: #{e}")
+      render :edit, status: :unprocessable_content
     end
 
     def destroy
@@ -86,59 +75,16 @@ module Admin
         end
     end
 
-    def track_valid_after_file_change?
-      # 4 steps to duplicate track file state
-      # 1) Attach the newly uploaded file if there is one
-      # 2) Attach the original file otherwise
-      # 3) Apply purges
-      # 4) Apply updated licenses
+    def track_update_params
+      attributes = sanitize_track_params
+      removal_fields = %i[tagged_mp3 untagged_mp3 untagged_wav track_stems project].index_by { |field| "remove_#{field}" }
 
-      sandbox = @track.dup
-      attachment_keys = [ :tagged_mp3, :untagged_mp3, :untagged_wav, :track_stems, :project ]
-
-      attachment_keys.each do |key|
-        # Step 1)
-        if sanitize_track_params[key].present?
-          sandbox.send(key).attach(sanitize_track_params[key])
-          next
-        end
-
-        # Step 2)
-        attachment = @track.send(key)
-        if attachment.attached? && attachment.blob.persisted?
-          sandbox.send(key).attach(attachment.blob)
-          next
-        end
+      params.require(:track).permit(*removal_fields.keys).each do |key, value|
+        field = removal_fields.fetch(key)
+        attributes[field] = nil if value == "1" && attributes[field].blank?
       end
 
-      # Step 3)
-      purge_files(sandbox, purge_params)
-
-      # Step 4)
-      if sanitize_track_params[:license_ids].present?
-        updated_license_ids = sanitize_track_params[:license_ids].reject(&:blank?)
-        sandbox.licenses = License.where(id: updated_license_ids)
-      else
-        sandbox.licenses = @track.licenses.to_a
-      end
-
-      if sandbox.valid?
-        true
-      else
-        sandbox.errors[:base].each do |message|
-          @track.errors.add(:base, message)
-        end
-
-        false
-      end
-    end
-
-    def purge_files(track, purge_options)
-      track.tagged_mp3.purge if purge_options[:remove_tagged_mp3] == "1"
-      track.untagged_mp3.purge if purge_options[:remove_untagged_mp3] == "1"
-      track.untagged_wav.purge if purge_options[:remove_untagged_wav] == "1"
-      track.track_stems.purge if purge_options[:remove_track_stems] == "1"
-      track.project.purge if purge_options[:remove_project] == "1"
+      attributes
     end
 
     def sanitize_track_params
@@ -160,16 +106,6 @@ module Admin
         collaborators_attributes: [ :id, :name, :role, :profit_share, :publishing_share, :notes, :_destroy ],
         samples_attributes: [ :id, :name, :artist, :link, :_destroy ],
         license_ids: []
-      )
-    end
-
-    def purge_params
-      params.require(:track).permit(
-        :remove_tagged_mp3,
-        :remove_untagged_mp3,
-        :remove_untagged_wav,
-        :remove_track_stems,
-        :remove_project,
       )
     end
   end

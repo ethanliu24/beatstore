@@ -241,7 +241,7 @@ en:
       update:
         success: "Track was successfully updated."
       destroy:
-        success: "Track was successfully destroyed."
+        success: "Track was successfully deleted."
       error:
         invalid_share_sum: "The sum of profit and publishing shares must be less than or equal to 100."
         unmatching_license_file_delivered: "The licenses requires %{required_files}, but relevant files are not uploaded."
@@ -408,11 +408,11 @@ en:
 
   cart:
     tab_title: "Shopping Cart"
+    item_unavailable: "This product is no longer available."
     nav:
       title: "Your cart (%{count})"
       empty_title: "There's nothing in your cart"
       empty_subtitle: "Cart items will appear once you add them. Add them by going to an item and click the price button to select the desired license."
-      item_not_available: "This item is not available."
       num_items_unavailable: "There are (%{count}) items unavailable"
       checkout_button: "Checkout"
     show:
@@ -424,6 +424,7 @@ en:
         browse: "Brose tracks"
       item:
         quantity: "Quantity: %{quantity}"
+        remove: "Remove item from cart"
         view_contract: "Contract"
         clear: "Clear cart"
         track:

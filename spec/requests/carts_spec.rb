@@ -19,6 +19,29 @@ RSpec.describe CartsController, type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(I18n.t("cart.show.empty.title"))
     end
+
+    it "shows a discarded track as unavailable and lets the buyer remove it" do
+      user = create(:user)
+      track = create(:track_with_files)
+      license = create(:non_exclusive_license, price_cents: 1234)
+      track.licenses << license
+      item = create(:cart_item, cart: user.cart, product: track, license:)
+      track.discard!
+      sign_in user, scope: :user
+
+      get cart_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(I18n.t("cart.item_unavailable"), cart_item_path(item))
+      expect(response.body).not_to include(license.price.format, I18n.t("cart.show.empty.title"))
+      expect(Capybara.string(response.body)).to have_css("button[disabled]", text: I18n.t("cart.show.summary.checkout_button"))
+
+      expect { post checkout_path }.not_to change(Order, :count)
+      expect(response).to redirect_to(cart_path)
+
+      expect { delete cart_item_path(item, format: :turbo_stream) }.to change(CartItem, :count).by(-1)
+      expect(response.body).to include(I18n.t("cart.show.empty.title"))
+    end
   end
 
   describe "DELETE #clear" do

@@ -492,4 +492,17 @@ RSpec.describe Track, type: :model do
     let(:entity) { create(:track) }
     it_behaves_like Commentable
   end
+
+  it "keeps attachments when discarded and restored" do
+    track = create(:track_with_files)
+    blobs = ActiveStorage::Attachment.where(record: track).map(&:blob)
+
+    track.discard!
+    expect(track.reload).to be_discarded
+    expect(ActiveStorage::Attachment.where(record: track).map(&:blob)).to match_array(blobs)
+
+    track.undiscard!
+    expect(track.reload).to be_kept
+    expect(ActiveStorage::Attachment.where(record: track).map(&:blob)).to match_array(blobs)
+  end
 end

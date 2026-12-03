@@ -108,6 +108,21 @@ RSpec.describe CheckoutsController, type: :request do
       end
     end
 
+    it "checks out the available products when the cart also has a discarded track" do
+      discarded_track = create(:track_with_files)
+      discarded_track.licenses << l1
+      unavailable_item = create(:cart_item, cart:, product: discarded_track, license: l1)
+      discarded_track.discard!
+
+      post checkout_url
+
+      expect(response).to redirect_to("https://checkout.stripe.com/pay/cs_test_123")
+      order = user.orders.sole
+      expect(order.order_items.map { |item| item.product_snapshot["id"] }).to eq([ track.id, track.id ])
+      expect(order.subtotal_cents).to eq(2000)
+      expect(cart.cart_items).to include(unavailable_item)
+    end
+
     it "should accept to the latest legal policies" do
       user.legal_policies_acceptance.update(
         tos_version: "test-1.0", privacy_version: "test-1.0", cookies_version: "test-1.0"
