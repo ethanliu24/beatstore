@@ -2,6 +2,6 @@
 
 class OrdersController < ApplicationController
   def index
-    @orders = current_or_guest_user.orders.order(updated_at: :desc)
+    @orders = current_orders.order(updated_at: :desc)
   end
 end

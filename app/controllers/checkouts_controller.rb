@@ -1,21 +1,23 @@
 # frozen_string_literal: true
 
 class CheckoutsController < ApplicationController
-  before_action \
-    :accept_latest_tos_policy!,
-    :accept_latest_privacy_policy!,
-    only: [ :create ]
-
   # Creates a checkout session
   def create
+    cart = current_cart
+    return redirect_to cart_path, status: :see_other if cart.nil? || cart.available_items.empty?
+
+    accept_latest_tos_policy!
+    accept_latest_privacy_policy!
+
     create_order_and_order_items(
+      cart:,
       payment_processor: Transaction.payment_processors[:stripe],
       currency: "USD"
     )
 
     metadata = {
       order_id: @order.id,
-      user_id: current_or_guest_user.id
+      user_id: @order.user_id
     }
 
     Metric.track(Metrics::Name::STRIPE_CHECKOUT_INTENT, tags: metadata)
@@ -37,13 +39,11 @@ class CheckoutsController < ApplicationController
 
   private
 
-  def create_order_and_order_items(payment_processor:, currency:)
-    customer = current_or_guest_user
-
+  def create_order_and_order_items(cart:, payment_processor:, currency:)
     @order = Order.create!(
-      user: customer,
+      user: cart.user,
       status: Order.statuses[:pending],
-      subtotal_cents: customer.cart.total_items_price_cents,
+      subtotal_cents: cart.total_items_price_cents,
       currency:
     )
 
@@ -56,7 +56,7 @@ class CheckoutsController < ApplicationController
       payment_processor:
     )
 
-    @order_items = customer.cart.available_items.map do |item|
+    @order_items = cart.available_items.map do |item|
       product_snapshot = case item.product_type
       when Track.name
         Snapshots::TakeTrackSnapshotService.new(track: item.product).call

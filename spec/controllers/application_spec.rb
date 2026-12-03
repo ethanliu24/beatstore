@@ -5,7 +5,7 @@ require 'rails_helper'
 RSpec.describe ApplicationController, type: :controller do
   controller do
     def index
-      render plain: current_or_guest_user.id
+      render plain: current_or_guest_user&.id
     end
   end
 
@@ -19,15 +19,30 @@ RSpec.describe ApplicationController, type: :controller do
       expect(response.body).to eq(user.id.to_s)
     end
 
-    it "returns guest_user when no current_user" do
-      allow(controller).to receive(:current_user).and_return(nil)
+    it "leaves a visitor without a guest session anonymous" do
+      expect { get :index }.not_to change(User, :count)
 
-      expect(controller).to receive(:guest_user).and_call_original
-      get :index
+      expect(response.body).to be_empty
+      expect(session[:guest_user_id]).to be_nil
+    end
 
-      user = User.find(response.body)
+    it "reuses the guest from the session" do
+      guest = create(:guest)
+      session[:guest_user_id] = guest.id
 
-      expect(user.guest?).to be(true)
+      expect { get :index }.not_to change(User, :count)
+
+      expect(response.body).to eq(guest.id.to_s)
+      expect(session[:guest_user_id]).to eq(guest.id)
+    end
+
+    it "clears a stale session without creating a replacement guest" do
+      session[:guest_user_id] = -1
+
+      expect { get :index }.not_to change(User, :count)
+
+      expect(response.body).to be_empty
+      expect(session[:guest_user_id]).to be_nil
     end
 
     it "destroys guest user when logging in" do
@@ -47,22 +62,17 @@ RSpec.describe ApplicationController, type: :controller do
   end
 
   describe "transfer_guest_to_user" do
-    it "transfers cart and order informations after signing up a new account from a anonymous account" do
+    it "moves the guest's cart items and orders to the signed-in user" do
       guest = create(:guest)
-      cart = create(:cart, user: guest)
+      cart = guest.cart
       cart_item = create(:cart_item, cart:)
       order = create(:order, user: guest)
       order_item = create(:order_item, order:)
       transaction = create(:payment_transaction, order:)
 
       user = create(:user)
-      cart_user = create(:cart, user:)
-      _cart_item_user = create(:cart_item, cart: cart_user, license: create(:license, title: "T"))
-      order_user = create(:order, user:)
-      _order_item_user = create(:order_item, order: order_user)
-      _transaction_user = create(:payment_transaction, order: order_user)
+      existing_item = create(:cart_item, cart: user.cart, license: create(:license, title: "T"))
 
-      allow(controller).to receive(:guest_user).and_return(guest)
       allow(controller).to receive(:current_user).and_return(user)
       session[:guest_user_id] = guest.id
 
@@ -70,12 +80,12 @@ RSpec.describe ApplicationController, type: :controller do
         get :index
       }.to change(User, :count).by(-1)
 
-      expect(user.cart.cart_items).to include(cart_item)
-      expect(user.cart.cart_items.count).to eq(2)
+      expect(user.cart.cart_items).to contain_exactly(existing_item, cart_item)
       expect(user.orders.find(order.id).order_items).to include(order_item)
       expect(user.orders.find(order.id).payment_transaction).to eq(transaction)
       expect(Cart.find_by(id: cart.id)).to be_nil
       expect(User.find_by(id: guest.id)).to be_nil
+      expect(session[:guest_user_id]).to be_nil
     end
 
     it "does not transfer the same track with same license" do
@@ -83,11 +93,10 @@ RSpec.describe ApplicationController, type: :controller do
       license = create(:license)
 
       guest = create(:guest)
-      create(:cart_item, cart: create(:cart, user: guest), product: track, license:)
+      guest_item = create(:cart_item, cart: guest.cart, product: track, license:)
       user = create(:user)
-      cart_item_user = create(:cart_item, cart: create(:cart, user:), product: track, license:)
+      cart_item_user = create(:cart_item, cart: user.cart, product: track, license:)
 
-      allow(controller).to receive(:guest_user).and_return(guest)
       allow(controller).to receive(:current_user).and_return(user)
       session[:guest_user_id] = guest.id
 
@@ -100,7 +109,7 @@ RSpec.describe ApplicationController, type: :controller do
 
       expect(user.cart.cart_items.count).to eq(1)
       expect(user.cart.cart_items.first).to eq(cart_item_user)
-      expect(guest.cart.cart_items.count).to eq(0)
+      expect(CartItem.exists?(guest_item.id)).to be(false)
     end
   end
 end

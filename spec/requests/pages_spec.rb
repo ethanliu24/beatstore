@@ -4,10 +4,16 @@ require 'rails_helper'
 
 RSpec.describe PagesController, type: :request do
   describe "GET /" do
-    it "returns http success" do
-      get root_path
+    it "shows an empty navbar cart without creating a guest, cart, or policy acceptance" do
+      expect {
+        get root_path
+      }.not_to change { [ User.count, Cart.count, Users::LegalPoliciesAcceptance.count ] }
 
       expect(response).to have_http_status(:success)
+      html = Nokogiri::HTML(response.body)
+      expect(html.at_css("#nav_cart_total_price").text).to eq("$0.00")
+      expect(html.at_css("#navbar_cart_content").text).to include(I18n.t("cart.nav.empty_title"))
+      expect(session[:guest_user_id]).to be_nil
     end
   end
 

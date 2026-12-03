@@ -9,6 +9,16 @@ RSpec.describe CheckoutsController, type: :request do
     )
   end
 
+  it "redirects a fresh visitor with no cart without creating a guest or starting checkout" do
+    expect {
+      post checkout_url
+    }.not_to change { [ User.count, Cart.count, Order.count ] }
+
+    expect(response).to have_http_status(:see_other)
+    expect(response).to redirect_to(cart_path)
+    expect(Stripe::Checkout::Session).not_to have_received(:create)
+  end
+
   describe "#create" do
     let(:user) { create(:user) }
     let(:cart) { create(:cart, user:) }
@@ -30,6 +40,26 @@ RSpec.describe CheckoutsController, type: :request do
 
       expect(response).to have_http_status(:see_other)
       expect(response).to redirect_to("https://checkout.stripe.com/pay/cs_test_123")
+    end
+
+    it "creates the order for the guest who owns the cart" do
+      sign_out user
+      post cart_items_url(format: :turbo_stream), params: {
+        cart_item: { product_id: track.id, product_type: Track.name, license_id: l1.id, quantity: 1 }
+      }
+      guest_id = session[:guest_user_id]
+      expect(guest_id).to be_present
+
+      expect {
+        post checkout_url
+      }.not_to change(User, :count)
+
+      expect(response).to have_http_status(:see_other)
+      order = User.guest.find(guest_id).orders.sole
+      expect(order.order_items.count).to eq(1)
+      expect(Stripe::Checkout::Session).to have_received(:create).with(
+        hash_including(metadata: { order_id: order.id, user_id: guest_id })
+      )
     end
 
     it "should create a mirror of cart with order and order items" do

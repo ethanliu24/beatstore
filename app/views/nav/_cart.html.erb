@@ -1,7 +1,9 @@
+<% cart = current_cart %>
+<% item_count = cart&.total_items || 0 %>
 <div class="p-4 text-gray-900 dark:text-white w-70 min-w-70 max-w-70 select">
-  <div class="text-[1rem] mb-4"><%= t("cart.nav.title", count: current_or_guest_user.cart.total_items) %></div>
+  <div class="text-[1rem] mb-4"><%= t("cart.nav.title", count: item_count) %></div>
 
-  <% if current_or_guest_user.cart.empty? %>
+  <% if item_count.zero? %>
     <div class="flex flex-col justify-center items-center w-full h-full py-10 text-center">
       <%= icon "shopping-cart", class: "w-20 h-20 aspect-square text-secondary-txt mb-2" %>
       <p class="text-lg"><%= t("cart.nav.empty_title") %></p>
@@ -9,7 +11,7 @@
     </div>
   <% else %>
     <div class="flex flex-col justify-start items-center gap-2 w-full max-h-[50vh] overflow-scroll transparent-scrollbar-background">
-      <% current_or_guest_user.cart.available_items.each do |item| %>
+      <% cart.available_items.each do |item| %>
         <div class="flex justify-between items-center gap-2 w-full">
           <div class="w-10 h-10 aspect-square">
             <% if cart_item_has_photo?(item) %>

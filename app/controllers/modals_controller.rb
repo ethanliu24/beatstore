@@ -55,7 +55,8 @@ class ModalsController < ApplicationController
       order_item = OrderItem.find(params[:order_item_id])
       customer_full_name = order_item.order.payment_transaction.customer_name
 
-      if order_item.order.user != current_or_guest_user && !current_or_guest_user.admin?
+      user = current_or_guest_user
+      if user.nil? || (order_item.order.user != user && !user.admin?)
         head :not_found and return
       end
 

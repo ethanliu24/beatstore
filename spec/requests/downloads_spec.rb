@@ -64,9 +64,11 @@ RSpec.describe DownloadsController, type: :request do
         expect(json["download_url"]).to eq(get_free_download_path(free_download))
       end
 
-      it "should let unauthed users create" do
+      it "records an anonymous free download without creating a guest" do
         sign_out user
-        post create_free_download_path(track, params:)
+        expect {
+          post create_free_download_path(track, params:)
+        }.not_to change(User, :count)
 
         expect(response).to have_http_status(:ok)
         expect(response.content_type).to include("application/json")
@@ -74,6 +76,8 @@ RSpec.describe DownloadsController, type: :request do
         json = JSON.parse(response.body)
         free_download = FreeDownload.last
 
+        expect(free_download.user_id).to be_nil
+        expect(session[:guest_user_id]).to be_nil
         expect(json).to include("download_url")
         expect(json["download_url"]).to eq(get_free_download_path(free_download))
       end

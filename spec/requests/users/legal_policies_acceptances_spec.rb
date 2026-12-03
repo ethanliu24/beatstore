@@ -82,6 +82,31 @@ RSpec.describe Users::LegalPoliciesAcceptancesController, type: :request do
     end
   end
 
+  context "visitor without a guest session" do
+    it "creates a guest when the visitor records policy acceptance" do
+      expect {
+        put accept_necessary_users_legal_policies_acceptance_url(format: :turbo_stream), params: base_params
+      }.to change(User.guest, :count).by(1)
+        .and change(Users::LegalPoliciesAcceptance, :count).by(1)
+
+      expect(response).to have_http_status(:ok)
+      guest = User.guest.find(session[:guest_user_id])
+      expect(guest.legal_policies_acceptance).to have_attributes(
+        tos_version: "1.0", privacy_version: "1.0", cookies_version: "1.0"
+      )
+    end
+
+    it "leaves the visitor anonymous when no policy version was submitted" do
+      expect {
+        put accept_all_users_legal_policies_acceptance_url(format: :turbo_stream),
+          params: { legal_policies_acceptance: { accepted_tos_version: "" } }
+      }.not_to change { [ User.count, Users::LegalPoliciesAcceptance.count ] }
+
+      expect(response).to have_http_status(:ok)
+      expect(session[:guest_user_id]).to be_nil
+    end
+  end
+
   context "logged in user" do
     let(:user) { create(:user) }
 
