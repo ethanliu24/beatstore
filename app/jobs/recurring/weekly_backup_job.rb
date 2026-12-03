@@ -2,7 +2,7 @@
 
 module Recurring
   class WeeklyBackupJob < ApplicationJob
-    queue_as :low
+    queue_as :high
 
     def perform
       db_keys.each do |db_key|

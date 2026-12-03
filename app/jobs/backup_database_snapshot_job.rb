@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class BackupDatabaseSnapshotJob < ApplicationJob
-  queue_as :low
+  queue_as :high
 
   retry_on BackUps::PerformSnapshotBackupService::SnapshotBackupFailed
 
