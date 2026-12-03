@@ -6,6 +6,8 @@ on:
     branches: [ main ]
 
 env:
+  # New runner images may only provide the latest patch in each Ruby series.
+  CI_RUBY_VERSION: '3.3'
   RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
   APP_HOST: "localhost"
   MAILER_SENDER: "noreply@domain.com"
@@ -24,7 +26,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: .ruby-version
+          ruby-version: ${{ env.CI_RUBY_VERSION }}
           bundler-cache: true
 
       - name: Scan for common Rails security vulnerabilities using static analysis
@@ -40,7 +42,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: .ruby-version
+          ruby-version: ${{ env.CI_RUBY_VERSION }}
           bundler-cache: true
 
       - name: Scan for security vulnerabilities in JavaScript dependencies
@@ -55,7 +57,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: .ruby-version
+          ruby-version: ${{ env.CI_RUBY_VERSION }}
           bundler-cache: true
 
       - name: Lint code for consistent style
@@ -90,7 +92,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: .ruby-version
+          ruby-version: ${{ env.CI_RUBY_VERSION }}
           bundler-cache: true
 
       - name: Set up database
