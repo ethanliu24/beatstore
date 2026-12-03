@@ -35,7 +35,7 @@ class DownloadsController < ApplicationController
     if file_exists?(@track.preview)
       if free_download.save
         FreeDownloadMailer.with(free_download:).download.deliver_later
-        session[:free_download_info] = free_download_params.to_h if user.accepted_all_cookies?
+        session[:free_download_info] = free_download_params.to_h if user&.accepted_all_cookies?
 
         render json: { download_url: get_free_download_path(free_download) }
       else
@@ -47,10 +47,10 @@ class DownloadsController < ApplicationController
   end
 
   def product_item
-    order = if current_or_guest_user.admin?
+    order = if current_or_guest_user&.admin?
       Order.find(params[:id])
     else
-      current_or_guest_user.orders.find(params[:id])
+      current_orders.find(params[:id])
     end
 
     order_item = order.order_items.find(params[:item_id])
@@ -71,8 +71,8 @@ class DownloadsController < ApplicationController
     order_item = OrderItem.find(params[:id])
     user = current_or_guest_user
 
-    unless user.admin?
-      if order_item.order.user != user
+    unless user&.admin?
+      if user.nil? || order_item.order.user != user
         head :unauthorized and return
       end
 

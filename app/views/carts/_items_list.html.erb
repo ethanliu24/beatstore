@@ -1,4 +1,5 @@
-<% unless current_or_guest_user.cart.empty? %>
+<% cart = current_cart %>
+<% if cart && !cart.empty? %>
   <div class="grid grid-cols-[1fr_auto] items-start max-lg:grid-cols-1 gap-12 w-full mt-6 max-lg:mt-4">
     <div class="max-lg:order-2 flex-1 w-full">
       <div class="text-right">
@@ -8,7 +9,7 @@
       </div>
 
       <div class="flex flex-col justify-start items-start gap-6">
-        <% current_or_guest_user.cart.items.each do |item| %>
+        <% cart.items.each do |item| %>
           <% next unless item.available? %>
 
           <div class="flex justify-between items-stretch gap-6 max-sm:gap-3 w-full h-full">
@@ -54,7 +55,7 @@
     </div>
     <div class="max-lg:order-1 bg-secondary-bg rounded-lg px-4 py-4 min-w-70 max-w-70 max-lg:min-w-full max-lg:max-w-full">
       <%= content_tag :p, t("cart.show.summary.title"), class: "whitespace-nowrap font-light mb-4" %>
-      <% current_or_guest_user.cart.cart_items.each do |item| %>
+      <% cart.cart_items.each do |item| %>
         <div class="flex justify-between items-center text-xs text-secondary-txt font-light mb-1">
           <%= content_tag :p, cart_item_product_title(item) %>
           <%= content_tag :p, item.license.price.format %>
@@ -62,11 +63,11 @@
       <% end %>
       <div class="flex justify-between items-center text-xs text-secondary-txt font-light">
         <%= content_tag :p, t("cart.show.summary.items_total_label") %>
-        <%= content_tag :p, cart_items_total_price(current_or_guest_user.cart) %>
+        <%= content_tag :p, cart_items_total_price(cart) %>
       </div>
       <div class="flex justify-between items-center text-sm mt-2">
         <%= content_tag :p, t("cart.show.summary.total_label") %>
-        <%= content_tag :p, cart_subtotal_price(current_or_guest_user.cart) %>
+        <%= content_tag :p, cart_subtotal_price(cart) %>
       </div>
       <% if current_user.nil? %>
         <p class="text-[0.6rem] font-light mt-6 text-secondary-txt italic text-center w-full">
