@@ -11,7 +11,7 @@
               <%= render Collaboration::CollaboratorComponent.new(collaborator:) %>
             <% end %>
           <% else %>
-            <p class="font-light text-[0.8rem] italic text-secondary-txt"><%= t("track.no_collaborators") %></p>
+            <p class="font-light text-sm italic text-secondary-txt"><%= t("track.no_collaborators") %></p>
           <% end %>
         </div>
       </div>
@@ -23,7 +23,7 @@
               <%= render Collaboration::SampleComponent.new(sample:) %>
             <% end %>
           <% else %>
-            <p class="font-light text-[0.8rem] italic text-secondary-txt"><%= t("track.no_samples") %></p>
+            <p class="font-light text-sm italic text-secondary-txt"><%= t("track.no_samples") %></p>
           <% end %>
         </div>
       </div>

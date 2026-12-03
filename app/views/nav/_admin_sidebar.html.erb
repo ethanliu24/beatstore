@@ -1,7 +1,7 @@
 <aside class="sticky top-0 self-start
-  w-52 min-w-52 max-sm:w-fit max-sm:min-w-fit bg-background border-r-2 border-r-secondary-bg
-  px-4 py-4 max-sm:px-2 max-sm:py-2 rounded">
-  <ul class="flex flex-col max-sm:gap-1">
+  w-fit lg:w-52 bg-background border-r-2 border-r-secondary-bg
+  px-2 py-2 lg:px-4 lg:py-4 rounded">
+  <ul class="flex flex-col gap-1 lg:gap-0">
     <% [
       { url: admin_dashboard_path, text: t("sidebar.admin.dashboard"), icon: "layout-dashboard" },
       { url: admin_tracks_path, text: t("sidebar.admin.tracks"), icon: "music" },
@@ -18,7 +18,7 @@
           target: (data[:external] ? "_blank" : nil),
           rel: (data[:external] ? "noopener noreferrer" : nil) do %>
           <%= icon data[:icon], class: "w-4 h-4" %>
-          <%= content_tag :p, data[:text], class: "max-sm:hidden" %>
+          <%= content_tag :p, data[:text], class: "sr-only lg:not-sr-only wrap-anywhere" %>
         <% end %>
       </li>
     <% end %>

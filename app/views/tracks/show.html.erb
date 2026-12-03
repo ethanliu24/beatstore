@@ -3,23 +3,23 @@
 <% queue_scope = "tracks:show" %>
 <div class="flex flex-col justify-center items-center gap-12 w-full" data-controller="license-selection"
   data-license-selection-track-preview-modal-url-value="<%= track_purchase_modal_url(@track) %>">
-  <section class="w-full grid grid-cols-[auto_1fr] gap-x-8 max-sm:grid-cols-1 max-sm:grid-rows-[auto_auto_auto] max-sm:justify-items-center max-sm:gap-y-8">
-    <div class="row-span-2 max-sm:row-span-1 max-sm:order-2">
-      <%= render Tracks::PlayableCoverPhoto.new(track: @track, queue_scope:, size: 12.5, go_to_track: false) %>
+  <section class="w-full grid grid-cols-1 justify-items-center gap-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:justify-items-stretch lg:gap-x-8">
+    <div class="order-2 lg:order-none lg:row-span-2">
+      <%= render Tracks::PlayableCoverPhoto.new(track: @track, queue_scope:, size: 200, unit: "px", go_to_track: false) %>
     </div>
 
-    <div class="flex-1 self-start max-sm:order-1 max-sm:self-auto max-sm:h-auto max-sm:text-center">
-      <h1 class="text-2xl font-bold"><%= @track.title %></h1>
+    <div class="order-1 min-w-0 text-center lg:order-none lg:self-start lg:text-left">
+      <h1 class="text-2xl font-bold wrap-anywhere"><%= @track.title %></h1>
       <%= render partial: "tracks/track_data", locals: { track: @track, icon_dimension: track_data_icon_dimension } %>
-      <p class="text-xs mt-2 max-sm:text-[0.6rem] max-sm:max-w-sm font-light"><%= @track.description %></p>
+      <p class="text-base mt-2 mx-auto max-w-prose wrap-anywhere lg:mx-0"><%= @track.description %></p>
     </div>
-    <div class="flex flex-col justify-center items-start max-sm:items-center gap-2 w-full mt-4 self-end max-sm:order-3 max-sm:self-auto">
-      <div class="flex justify-start items-center gap-2">
+    <div class="flex flex-col justify-center order-3 min-w-0 items-center gap-2 w-full lg:order-none lg:items-start lg:self-end">
+      <div class="flex flex-wrap justify-center lg:justify-start items-center gap-2">
         <% @track.tags.each do |tag| %>
           <%= render TagComponent.new(name: tag.name) %>
         <% end %>
       </div>
-      <div class="flex justify-start items-stretch gap-2">
+      <div class="flex flex-wrap justify-center lg:justify-start items-stretch gap-2">
         <%= content_tag :div, track_purchase_modal_path(@track), class: "button px-2 py-1.5",
           data: { action: "click->license-selection#fetchPurchaseModal" } do %>
           <%= icon "shopping-bag", class: "mr-1" %>

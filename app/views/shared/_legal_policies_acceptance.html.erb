@@ -2,14 +2,14 @@
 
 <% if new_versions.any? %>
   <section id="legal-policies-acceptance-popup" role="alert"
-		class="fixed right-0 bottom-0 p-4 animate-delayed-fade">
+		class="fixed right-0 bottom-0 w-full max-w-108 p-4 animate-delayed-fade">
 		<div class="
-			p-3 flex flex-col flex-start items-stretch gap-1 bg-secondary-bg w-100 rounded-lg drop-shadow-xl
+			p-3 flex flex-col flex-start items-stretch gap-1 bg-secondary-bg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-lg drop-shadow-xl
 			shadow-md shadow-secondary-bg border-2 border-hover
 		">
 			<header><p class="text-lg font-bold"><%= t("legal_policies_acceptance.header") %></p></header>
 
-			<div class="text-[0.6rem] flex flex-col justify-start items-start gap-2">
+			<div class="text-sm flex flex-col justify-start items-start gap-2">
 				<p><%= t("legal_policies_acceptance.intro") %></p>
 				<ul class="list-disc pl-4">
 					<% new_versions.each do |policy, version| %>
@@ -29,7 +29,7 @@
 				</p>
 			</div>
 
-			<footer class="flex flex-row-reverse justify-start items-center gap-4 text-xs mt-1">
+			<footer class="flex flex-row-reverse flex-wrap justify-start items-center gap-4 text-sm mt-1">
 				<%= button_to t("legal_policies_acceptance.buttons.all"),
 					accept_all_users_legal_policies_acceptance_path,
 					method: :put, remote: true, data: { turbo_stream: true }, params: {

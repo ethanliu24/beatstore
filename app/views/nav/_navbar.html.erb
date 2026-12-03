@@ -6,7 +6,7 @@
   "
 >
   <div class="font-bold italic"><a href="<%= root_path %>">HOME</a></div>
-  <ul class="flex items-center gap-4 flex-nowrap text-xs">
+  <ul class="flex items-center gap-2 sm:gap-4 flex-wrap justify-end text-sm">
     <li class="nav-responsive">
       <a href="<%= tracks_path %>"><%= t("label.tracks") %></a>
     </li>
@@ -46,7 +46,7 @@
         <%= render Ui::DropdownComponent.new(
           id: "navbar-user-dropdown",
           position: "bottom-end",
-          classes: "w-44 whitespace-nowrap"
+          classes: "w-48 max-w-[calc(100vw-1rem)]"
         ) do |dropdown| %>
           <%= dropdown.with_trigger_button(
             id: "navbar-user-dropdown",
@@ -57,8 +57,8 @@
           <% end %>
 
           <%= dropdown.with_section do %>
-            <div class="px-4 py-3 text-primary-txt truncate text-[0.6rem]">
-              <div class="text-xs"><%= current_user.display_name %></div>
+            <div class="px-4 py-3 text-primary-txt wrap-anywhere text-xs">
+              <div class="text-sm"><%= current_user.display_name %></div>
               <div class="italic"><%= current_user.email %></div>
               <!--- <div class="italic"><%= "@#{current_user.username}" %></div> --->
             </div>
@@ -123,12 +123,12 @@
     <% else %>
       <li class="text-secondary-txt font-light text-nowrap">
         <a href="<%= new_user_session_path %>" class="hover:text-primary-txt"><%= t(".auth.sign_in") %></a>
-        <span class="h-full border-l mx-2"></span>
+        <span class="h-full border-l mx-1 sm:mx-2"></span>
         <a href="<%= new_user_registration_path %>" class="hover:text-primary-txt"><%= t(".auth.sign_up") %></a>
       </li>
     <% end %>
 
-    <div class="sm:hidden -ml-2">
+    <li class="sm:hidden">
       <%# Menu dropdown %>
       <%= render Ui::DropdownComponent.new(
         id: "navbar-menu-dropdown",
@@ -171,6 +171,6 @@
           </ul>
         <% end %>
       <% end %>
-    </div>
+    </li>
   </ul>
 </nav>

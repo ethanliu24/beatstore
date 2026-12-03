@@ -1,5 +1,5 @@
 <%= link_to tracks_path(q: { tags_name_eq: tag_name }),
   data: { action: "click->audio-player#stopPropagation" },
-  class: "tag chip text-secondary-txt text-[0.6rem]" do %>
+  class: "tag chip text-secondary-txt text-xs" do %>
   <%= tag %>
 <% end %>

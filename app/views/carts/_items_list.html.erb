@@ -6,7 +6,7 @@
     <div class="max-lg:order-2 flex-1 w-full">
       <div class="text-right">
         <%= link_to t("cart.show.item.clear"), clear_cart_modal_path,
-          class: "text-[0.8rem] text-error hover:text-error/80 cursor-pointer mb-1 w-full",
+          class: "text-sm text-error hover:text-error/80 cursor-pointer mb-1 w-full",
           data: { turbo_stream: true } %>
       </div>
 
@@ -24,12 +24,12 @@
                 </div>
               <% end %>
             </div>
-            <div class="flex-1 flex flex-col justify-start items-start text-xs max-sm:text-[0.6rem] text-secondary-txt font-light truncate w-full min-w-10">
+            <div class="flex-1 flex flex-col justify-start items-start text-sm text-secondary-txt min-w-0 wrap-anywhere">
               <% if (title = cart_item_product_title(item)).present? %>
-                <%= content_tag :p, title, class: "text-lg max-sm:text-md text-primary-txt truncate w-full font-medium mb-0.5" %>
+                <%= content_tag :p, title, class: "text-base sm:text-lg text-primary-txt w-full font-medium mb-0.5" %>
               <% end %>
               <% if available %>
-                <div class="flex justify-start items-center gap-1 w-full">
+                <div class="flex justify-start items-center flex-wrap gap-1 w-full">
                   <%= content_tag :p, item.product_type %>
                   <%= seperator_char_ui %>
                   <%= content_tag :p, item.license.title %>
@@ -46,9 +46,9 @@
               <div class="flex justify-center items-center">
                 <%# TODO pass customer info if there is %>
                 <%= link_to t("cart.show.item.view_contract"), preview_contract_modal_path(license_id: item.license.id),
-                  data: { turbo_stream: true }, class: "text-accent text-sm max-sm:text-xs hover:text-accent-text" %>
+                  data: { turbo_stream: true }, class: "text-accent text-sm hover:text-accent-text" %>
               </div>
-              <div class="flex justify-center items-center text-sm font-light max-sm:text-xs">
+              <div class="flex justify-center items-center text-sm tabular-nums">
                 <%= item.license.price.format %>
               </div>
             <% end %>
@@ -65,21 +65,21 @@
     <div class="max-lg:order-1 bg-secondary-bg rounded-lg px-4 py-4 min-w-70 max-w-70 max-lg:min-w-full max-lg:max-w-full">
       <%= content_tag :p, t("cart.show.summary.title"), class: "whitespace-nowrap font-light mb-4" %>
       <% available_items.each do |item| %>
-        <div class="flex justify-between items-center text-xs text-secondary-txt font-light mb-1">
+        <div class="flex justify-between items-start gap-2 text-sm text-secondary-txt wrap-anywhere mb-1">
           <%= content_tag :p, cart_item_product_title(item) %>
           <%= content_tag :p, item.license.price.format %>
         </div>
       <% end %>
-      <div class="flex justify-between items-center text-xs text-secondary-txt font-light">
+      <div class="flex justify-between items-start gap-2 text-sm text-secondary-txt wrap-anywhere">
         <%= content_tag :p, t("cart.show.summary.items_total_label") %>
         <%= content_tag :p, cart_items_total_price(cart) %>
       </div>
-      <div class="flex justify-between items-center text-sm mt-2">
+      <div class="flex justify-between items-center gap-2 text-base mt-2">
         <%= content_tag :p, t("cart.show.summary.total_label") %>
         <%= content_tag :p, cart_subtotal_price(cart) %>
       </div>
       <% if current_user.nil? %>
-        <p class="text-[0.6rem] font-light mt-6 text-secondary-txt italic text-center w-full">
+        <p class="text-sm mt-6 text-secondary-txt italic text-center w-full">
           <%= t(
             "cart.show.summary.continue_as_guest_prompt_html",
             login_link: link_to(t("label.log_in"), new_user_session_path, target: "_blank", rel: "noopener noreferrer", class: "underline text-accent").html_safe,
@@ -88,7 +88,7 @@
         </p>
       <% end %>
 
-      <p class="w-full text-[0.6rem] text-secondary-txt font-light italic text-wrap text-center mt-6">
+      <p class="w-full text-sm text-secondary-txt italic text-wrap text-center mt-6">
         <%= t(
           "cart.show.summary.site_aggrement_prompt_html",
           tos_link: link_to(t("label.terms_of_service"), terms_of_service_path, target: "_blank", rel: "noopener noreferrer", class: "underline text-accent").html_safe,
@@ -97,14 +97,14 @@
         ) %>
       </p>
       <%= button_to t("cart.show.summary.checkout_button"), checkout_path, method: :post,
-        class: "button w-full py-1 text-xs mt-2", data: { turbo: false }, disabled: available_items.empty? %>
+        class: "button w-full py-2 text-base mt-2", data: { turbo: false }, disabled: available_items.empty? %>
     </div>
   </div>
 <% else %>
   <div class="flex flex-col justify-center items-center w-full h-full">
     <%= icon "shopping-cart", class: "text-secondary-txt w-50 h-50 max-sm:w-30 max-sm:h-30 mb-4" %>
     <%= content_tag :p, t("cart.show.empty.title"), class: "text-lg" %>
-    <%= content_tag :p, t("cart.show.empty.subtitle"), class: "text-[0.8rem] text-secondary-txt max-w-100 text-center" %>
+    <%= content_tag :p, t("cart.show.empty.subtitle"), class: "text-sm text-secondary-txt max-w-100 text-center" %>
     <%= link_to t("cart.show.empty.browse"), tracks_path, class: "mt-8 font-light italic border-accent border-1 rounded-2xl px-6 py-1 text-accent hover:bg-secondary-bg/70" %>
   </div>
 <% end %>

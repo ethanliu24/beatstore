@@ -1,6 +1,6 @@
 <div id="<%= dom_id(@track, :show_data) %>"
-  class="grid grid-flow-col auto-cols-max max-md gap-3 text-[0.6rem] text-secondary-txt w-full mt-1
-    max-md:grid-flow-row max-md:grid-cols-3 max-md:auto-cols-auto max-md:gap-y-1 max-sm:max-w-xs max-sm:mx-auto max-sm:justify-center">
+  class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-secondary-txt w-full mt-1
+    justify-center lg:justify-start">
   <% [
     { icon: "calendar", value: format_date(track.created_at) },
     { icon: "activity-heartbeat", value: track.bpm ? "#{track.bpm} BPM" : "_" },
@@ -9,9 +9,9 @@
     { icon: "player-play", value: track.num_plays },
     { icon: "heart", value: track.num_hearts },
   ].each do |data| %>
-    <div class="flex justify-start items-center gap-1">
-      <%= icon data[:icon], class: "#{icon_dimension}" %>
-      <p class="whitespace-nowrap truncate"><%= data[:value] %></p>
+    <div class="flex justify-start items-center gap-1 min-w-0">
+      <%= icon data[:icon], class: "#{icon_dimension} shrink-0" %>
+      <p class="wrap-anywhere"><%= data[:value] %></p>
     </div>
   <% end %>
 </div>

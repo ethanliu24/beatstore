@@ -13,7 +13,7 @@ module ProductHelper
   def product_info_ui(order_item)
     product = order_item.product_snapshot
 
-    content_tag(:div, class: "flex justify-start items-center text-[0.6rem] text-secondary-txt gap-1 w-full truncate") do
+    content_tag(:div, class: "flex justify-start items-center text-xs text-secondary-txt gap-1 w-full truncate") do
       parts = []
 
       case order_item.product_type

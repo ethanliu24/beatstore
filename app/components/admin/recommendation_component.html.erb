@@ -16,7 +16,7 @@
     <div>
       <div class="flex justify-start items-center gap-2">
         <%= link_to recommendation.group, edit_admin_recommendation_path(recommendation),
-          class: "text-sm tracking-wider font-bold" %>
+          class: "text-base tracking-wider font-bold" %>
         <%= render Ui::DropdownComponent.new(
           id: dom_id(recommendation, :tags),
           position: "right",
@@ -31,7 +31,7 @@
               <p class="tracking-wider mb-2">Tags</p>
               <div class="flex gap-2 text-accent flex-wrap w-full">
                 <% recommendation.tag_names.each do |name| %>
-                  <div class="flex gap-1 justify-center items-center border border-accent rounded-full px-1 text-[0.6rem] whitespace-nowrap">
+                  <div class="flex gap-1 justify-center items-center border border-accent rounded-full px-1 text-xs whitespace-nowrap">
                     <p><%= name %></p>
                     <%= icon "plus", class: "w-2 h-2" %>
                   </div>
@@ -42,8 +42,8 @@
         <% end %>
       </div>
 
-      <%= content_tag :p, "Created at: #{format_date(recommendation.created_at)}", class: "text-[0.6rem] text-secondary-txt" %>
-      <%= content_tag :p, "Modified at: #{format_date(recommendation.updated_at)}", class: "text-[0.6rem] text-secondary-txt" %>
+      <%= content_tag :p, "Created at: #{format_date(recommendation.created_at)}", class: "text-xs text-secondary-txt" %>
+      <%= content_tag :p, "Modified at: #{format_date(recommendation.updated_at)}", class: "text-xs text-secondary-txt" %>
     </div>
   </div>
 

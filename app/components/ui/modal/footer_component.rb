@@ -20,7 +20,7 @@ module Ui
         when :sm
           "text-sm"
         when :md
-          "text-md"
+          "text-base"
         else
           "text-lg"
         end

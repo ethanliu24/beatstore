@@ -13,10 +13,9 @@ RSpec.describe Ui::Modal::HeaderComponent, type: :component do
   end
 
   it "renders correct size class for :xs" do
-    render_inline(described_class.new(title: "XS Title", size: :xs))
+    rendered = render_inline(described_class.new(title: "XS Title", size: :xs))
 
-    expect(rendered_content).to include("XS Title")
-    expect(rendered_content).to include("text-[0.8rem]")
+    expect(rendered).to have_css("h3.text-base", text: "XS Title")
   end
 
   it "renders correct size class for :sm" do

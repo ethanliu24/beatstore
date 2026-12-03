@@ -14,9 +14,7 @@ module Ui
 
       def resolve_size_class(size)
         case size
-        when :xs
-          "text-[0.8rem]"
-        when :sm
+        when :xs, :sm
           "text-base"
         when :md
           "text-lg"

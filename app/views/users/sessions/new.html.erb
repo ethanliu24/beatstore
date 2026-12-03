@@ -14,9 +14,9 @@
       options: { autocomplete: "current-password" }
     ) %>
 
-    <div class="flex justify-between items-center mt-6 mb-1">
+    <div class="flex justify-between items-center flex-wrap gap-x-2 gap-y-1 mt-6 mb-1">
       <% if devise_mapping.rememberable? %>
-        <div class="field text-[0.8rem] font-light">
+        <div class="field text-sm font-light">
           <%= form.check_box :remember_me, class: "accent-accent" %>
           <%= form.label :remember_me %>
         </div>
@@ -35,7 +35,7 @@
 
   <%= render "users/shared/omniauth_login" %>
 
-  <p class="text-[0.6rem] my-1 font-light text-center">
+  <p class="text-sm my-1 font-light text-center">
     <%= t("authentication.already_signed_in") %>
     <a href=<%= new_user_registration_path %> class="external-link"><%= t("label.sign_up") %></a>
   </p>
