@@ -69,7 +69,7 @@
   }
 
   .pagy.info {
-    @apply font-light text-[0.7rem] italic;
+    @apply font-light text-xs italic;
   }
 }
 
@@ -97,26 +97,26 @@
   }
 
   .page-title {
-    @apply font-bold text-4xl;
+    @apply font-bold text-3xl sm:text-4xl;
   }
 
   .content-input-container {
-    @apply flex flex-col justify-end gap-2 w-full text-nowrap;
+    @apply flex flex-col justify-end gap-2 w-full;
   }
 
   .content-input-label {
-    @apply text-[0.8rem] font-bold;
+    @apply text-sm font-bold;
   }
 
   .content-input {
     @apply
-      w-full border-1 rounded px-2 text-xs py-2
+      w-full border-1 rounded px-2 text-base py-2
     border-secondary-txt/30 focus:outline-none focus:ring-1 focus:ring-accent
     dark:bg-secondary-bg dark:border-none dark:focus:outline-none dark:focus:ring-0;
   }
 
   .auth-input {
-    @apply w-full border-1 rounded border-secondary-txt/30 px-1 focus:outline-none focus:ring-1 focus:ring-accent;
+    @apply w-full text-base border-1 rounded border-secondary-txt/30 px-1 focus:outline-none focus:ring-1 focus:ring-accent;
   }
 
   .button {
@@ -137,7 +137,7 @@
 
   .dropdown {
     @apply
-      z-10 rounded-lg shadow-sm text-xs text-primary-txt bg-background divide-y
+      z-10 rounded-lg shadow-sm text-sm text-primary-txt bg-background divide-y
       divide-gray-100 dark:divide-hover dark:bg-secondary-bg;
   }
 
@@ -170,7 +170,7 @@
   }
 
   .chip > button {
-    @apply pl-3 rounded-full text-[0.5rem] hover:cursor-pointer;
+    @apply pl-3 rounded-full text-xs hover:cursor-pointer;
   }
 
   .chip-accent {
@@ -178,7 +178,7 @@
   }
 
   .file-upload-chip {
-    @apply rounded-full px-3 py-1 text-xs cursor-pointer bg-accent/30 text-accent hover:bg-accent/35 dark:hover:bg-accent/50;
+    @apply rounded-full px-3 py-1 text-sm cursor-pointer bg-accent/30 text-accent hover:bg-accent/35 dark:hover:bg-accent/50;
   }
 
   .full-accent-color-scheme {
@@ -190,7 +190,7 @@
   }
 
   .char-count {
-    @apply text-[0.6rem] text-secondary-txt;
+    @apply text-xs text-secondary-txt;
   }
 
   .loader {
@@ -202,7 +202,7 @@
   }
 
   .license-overview-btn {
-    @apply text-center w-full text-xs font-extrabold rounded-xs py-1.5 px-4 bg-primary-txt text-background;
+    @apply text-center w-full text-sm font-extrabold rounded-xs py-1.5 px-4 bg-primary-txt text-background;
   }
 
   .home-section {
@@ -220,12 +220,12 @@
   /* Authentication */
   .auth-form {
     @apply
-      flex flex-col justify-center items-stretch rounded min-w-80 px-6 py-4
+      flex flex-col justify-center items-stretch rounded w-full max-w-sm px-4 sm:px-6 py-4
       shadow-[0px_0px_8px_2px_rgba(0,_0,_0,_0.1)] dark:bg-secondary-bg;
   }
 
   .external-link {
-    @apply text-[0.6rem] italic underline font-light text-accent-text;
+    @apply text-sm italic underline font-light text-accent-text;
   }
 
   /* Filter */
@@ -247,7 +247,7 @@
 
   /* Track */
   .track-form label {
-    @apply font-bold text-xs;
+    @apply font-bold text-sm;
   }
 
   .track-form > section {
@@ -268,7 +268,7 @@
   }
 
   .profile-credential-action-btn {
-    @apply text-accent text-[0.8rem];
+    @apply text-accent text-sm;
   }
 
   /* Comment */
@@ -278,7 +278,7 @@
 
   /* License */
   .license-form label {
-    @apply font-bold text-xs text-wrap;
+    @apply font-bold text-sm text-wrap;
   }
 
   .license-form > .form-section {
@@ -286,7 +286,7 @@
   }
 
   .license-form .form-grid-container {
-    @apply grid grid-cols-2 gap-x-8 gap-y-4 w-full items-stretch;
+    @apply grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8 gap-y-4 w-full items-stretch;
   }
 
   /* Track Recommendation */

@@ -8,7 +8,7 @@ RSpec.describe Ui::Modal::FooterComponent, type: :component do
   it "renders with default cancel label and md size" do
     rendered = render_inline(described_class.new)
 
-    expect(rendered).to have_css(".text-md")
+    expect(rendered).to have_css(".text-base")
     expect(rendered).to have_selector("button[data-action='click->modal-manager#close']")
   end
 

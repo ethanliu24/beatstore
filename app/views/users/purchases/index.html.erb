@@ -22,8 +22,8 @@
                 <% end %>
               </div>
               <div class="flex flex-col justify-center items-start flex-1 w-10 truncate">
-                <div class="text-sm w-full text-left truncate"><%= product_name(item) %></div>
-                <div class="text-[0.6rem] text-secondary-txt flex justify-start items-center gap-1">
+                <div class="text-base w-full text-left truncate"><%= product_name(item) %></div>
+                <div class="text-xs text-secondary-txt flex justify-start items-center gap-1">
                   <%= item.product_type %>
                   <%= seperator_char_ui %>
                   <%= item.license_snapshot["title"] %>

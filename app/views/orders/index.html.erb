@@ -6,26 +6,28 @@
 ) %>
 
 <% unless @orders.count == 0 %>
-  <table class="w-full mt-4">
-    <tr>
-      <% [
-        t("orders.index.table.order_id"),
-        t("orders.index.table.date"),
-        t("orders.index.table.price"),
-        t("orders.index.table.status")
-      ].each do |header| %>
-        <th class="text-[0.6rem] font-bold text-nowrap text-secondary-txt text-left pb-2"><%= header %></th>
-      <% end %>
-    </tr>
-    <% @orders.each_with_index do |order, i| %>
-      <tr class="<%= "#{i != @orders.count - 1 ? "border-b-1 border-hover" : ""} text-xs" %>">
-        <td class="py-2"><%= order.public_id %></td>
-        <td class="py-2"><%= format_date(order.updated_at) %></td>
-        <td class="py-2"><%= order.completed? ? order.payment_transaction.amount.format : order.subtotal.format %></td>
-        <td class="py-2 <%= product_status_color(order.status) %>"><%= order.status %></td>
+  <div class="mt-4 max-w-full overflow-x-auto" role="region" tabindex="0" aria-label="<%= t("orders.index.title") %>">
+    <table class="w-full text-sm">
+      <tr>
+        <% [
+          t("orders.index.table.order_id"),
+          t("orders.index.table.date"),
+          t("orders.index.table.price"),
+          t("orders.index.table.status")
+        ].each do |header| %>
+          <th class="text-xs font-bold text-nowrap text-secondary-txt text-left pb-2 pr-2"><%= header %></th>
+        <% end %>
       </tr>
-    <% end %>
-  </table>
+      <% @orders.each_with_index do |order, i| %>
+        <tr class="<%= "#{i != @orders.count - 1 ? "border-b-1 border-hover" : ""}" %>">
+          <td class="py-2 pr-2"><%= order.public_id %></td>
+          <td class="py-2 pr-2"><%= format_date(order.updated_at) %></td>
+          <td class="py-2 pr-2"><%= order.completed? ? order.payment_transaction.amount.format : order.subtotal.format %></td>
+          <td class="py-2 <%= product_status_color(order.status) %>"><%= order.status %></td>
+        </tr>
+      <% end %>
+    </table>
+  </div>
 <% else %>
   <p class="w-full h-full flex justify-center items-center font-light italic text-secondary-txt">
     <%= t("orders.index.no_orders") %>

@@ -1,29 +1,29 @@
-<div id="audio-player-controller" data-turbo-permanent class="hidden fixed bottom-0 left-0 w-screen py-4 px-8 max-sm:px-2"
+<div id="audio-player-controller" data-turbo-permanent class="hidden fixed bottom-0 left-0 w-full py-4 px-2 sm:px-4 lg:px-8"
   data-controller="audio-player" data-audio-player-target="container"
   data-audio-player-audio-outlet="#audio-controller" data-audio-player-audio-queue-outlet="#audio-queue-controller">
   <div id="audio-queue-controller" data-controller="audio-queue" data-audio-queue-audio-outlet="#audio-controller"
-    class="absolute bottom-full right-0 w-60 max-w-60 max-h-[60vh] overflow-y-auto mr-8">
+    class="absolute bottom-full right-0 w-60 max-w-[calc(100%-1rem)] max-h-[60vh] overflow-y-auto mr-2 sm:mr-8">
     <%= render "audio/queue" %>
   </div>
 
   <div data-controller="audio-player-user-actions" data-audio-player-user-actions-audio-player-outlet="#audio-player-controller" class="w-full h-full">
     <audio id="audio-player-src" data-audio-player-target="audio"></audio>
-    <div class="flex justify-between items-center gap-8 max-sm:gap-4 w-full py-2 px-8 max-sm:px-2 rounded-full border-1 border-secondary-txt/30 bg-background">
-      <div class="relative flex justify-between items-stretch gap-4 min-w-15">
-        <div class="flex justify-center items-center bg-secondary-bg rounded w-7 h-7 aspect-square">
+    <div class="flex flex-wrap justify-between items-center gap-2 lg:gap-6 w-full py-2 px-2 sm:px-4 lg:px-8 rounded-2xl border-1 border-secondary-txt/30 bg-background">
+      <div class="relative flex items-stretch gap-2 sm:gap-4 grow basis-24 min-w-0">
+        <div class="flex justify-center items-center bg-secondary-bg rounded shrink-0 w-7 h-7 aspect-square">
           <%= icon "photo-scan", class: "w-3/4 h-3/4" %>
           <img data-audio-player-target="coverPhoto" src="" draggable="false" class="w-7 aspect-square rounded hidden absolute top-0 left-0">
         </div>
-        <div class="flex flex-col justify-between items-start truncate whitespace-nowrap">
-          <p class="text-xs" data-audio-player-target="title"></p>
-          <div class="flex justify-start items-center gap-1 text-[0.5rem] font-light text-secondary-txt">
+        <div class="flex flex-col justify-between items-start min-w-0">
+          <p class="text-sm truncate w-full" data-audio-player-target="title"></p>
+          <div class="flex justify-start items-center gap-1 text-xs text-secondary-txt flex-wrap">
             <p data-audio-player-target="bpm"></p>
             <%= seperator_char_ui %>
             <p data-audio-player-target="key"></p>
           </div>
         </div>
       </div>
-      <div class="flex justify-center items-center gap-4 max-sm:gap-2 cursor-pointer">
+      <div class="flex justify-center items-center gap-2 lg:gap-4 shrink-0 cursor-pointer">
         <div class="w-fit" data-audio-player-target="playerModeContainer" data-action="click->audio-player#switchMode">
           <%= icon "arrow-forward-up", class: "aspect-square w-3 max-xs:hidden text-secondary-txt hover:text-accent", data: { player_mode: "next" } %>
           <%= icon "repeat", class: "aspect-square w-3 max-xs:hidden text-secondary-txt hover:text-accent hidden", data: { player_mode: "repeat" } %>
@@ -51,7 +51,7 @@
         data-action="change->audio-player#seek"
         data-audio-player-target="progressBar"
       />
-      <div class="flex justify-between items-center gap-5 max-sm:gap-3 cursor-pointer">
+      <div class="flex justify-between items-center gap-2 lg:gap-5 shrink-0 cursor-pointer">
         <div class="max-md:hidden">
           <% if current_user %>
             <%= icon "heart", class: "w-3 h-3",
@@ -131,7 +131,7 @@
         <% end %>
 
         <div class="w-fit h-fit max-md:hidden">
-          <button class="button px-3 py-1 text-xs w-full h-full" data-audio-player-target="priceBtn"
+          <button class="button px-3 py-1 text-sm w-full h-full" data-audio-player-target="priceBtn"
           data-action="click->audio-player-user-actions#fetchTrackPurchaseModal"></button>
         </div>
 

@@ -6,7 +6,7 @@
 
   <a
     href=<%= admin_licenses_path %>
-    class="text-xs font-light flex justify-center items-center gap-1 mb-4 hover:bg-secondary-bg p-2 rounded-full w-fit whitespace-nowrap">
+    class="text-sm font-light flex justify-center items-center gap-1 mb-4 hover:bg-secondary-bg p-2 rounded-full w-fit whitespace-nowrap">
     <%= icon "arrow-left", class: "w-4 h-4" %>
     <%= t("admin.license.back_to_licenses") %>
   </a>
@@ -39,7 +39,7 @@
     <section class="form-section">
       <div class="flex justify-start items-center gap-2 text-accent w-full">
         <%= icon "contract", class: "w-4 h-4 aspect-square" %>
-        <h2 class="text-sm font-bold"><%= t("contracts.form.title.basic_info") %></h2>
+        <h2 class="text-base font-bold"><%= t("contracts.form.title.basic_info") %></h2>
       </div>
 
       <div class="field content-input-container">
@@ -95,7 +95,7 @@
     <section class="form-section">
       <div class="flex justify-start items-center gap-2 text-accent w-full">
         <%= icon "map-pin", class: "w-4 h-4 aspect-square" %>
-        <h2 class="text-sm font-bold"><%= t("contracts.form.title.territory") %></h2>
+        <h2 class="text-base font-bold"><%= t("contracts.form.title.territory") %></h2>
       </div>
 
       <div class="form-grid-container" data-controller="selector-turbo"
@@ -119,7 +119,7 @@
       <section class="form-section">
         <div class="flex justify-start items-center gap-2 text-accent w-full">
           <%= icon "gavel", class: "w-4 h-4 aspect-square" %>
-          <h2 class="text-sm font-bold"><%= t("contracts.form.title.distribution") %></h2>
+          <h2 class="text-base font-bold"><%= t("contracts.form.title.distribution") %></h2>
         </div>
 
         <div class="form-grid-container">
@@ -145,7 +145,7 @@
         <section class="form-section">
           <div class="flex justify-start items-center gap-2 text-accent w-full">
             <%= icon "video", class: "w-4 h-4 aspect-square" %>
-            <h2 class="text-sm font-bold"><%= t("contracts.form.title.music_videos") %></h2>
+            <h2 class="text-base font-bold"><%= t("contracts.form.title.music_videos") %></h2>
           </div>
 
           <div class="form-grid-container">
@@ -170,7 +170,7 @@
         <section class="form-section">
           <div class="flex justify-start items-center gap-2 text-accent w-full">
             <%= icon "radio", class: "w-4 h-4 aspect-square" %>
-            <h2 class="text-sm font-bold"><%= t("contracts.form.title.radio_broadcasting") %></h2>
+            <h2 class="text-base font-bold"><%= t("contracts.form.title.radio_broadcasting") %></h2>
           </div>
 
           <div class="form-grid-container">
@@ -189,7 +189,7 @@
         <section class="form-section">
           <div class="flex justify-start items-center gap-2 text-accent w-full">
             <%= icon "radio", class: "w-4 h-4 aspect-square" %>
-            <h2 class="text-sm font-bold"><%= t("contracts.form.title.live_performances") %></h2>
+            <h2 class="text-base font-bold"><%= t("contracts.form.title.live_performances") %></h2>
           </div>
 
           <div class="form-grid-container">
@@ -210,13 +210,13 @@
       <section class="form-section">
         <div class="flex justify-start items-center gap-2 text-accent w-full">
           <%= icon "file", class: "w-4 h-4 aspect-square" %>
-          <h2 class="text-sm font-bold"><%= t("contracts.form.title.contract_document_template") %></h2>
+          <h2 class="text-base font-bold"><%= t("contracts.form.title.contract_document_template") %></h2>
         </div>
 
         <div class="field content-input-container divide-secondary-bg"
           data-controller="contracts-reset"
           data-contracts-reset-url-value="<%= api_templates_contracts_path(contract_type:) %>">
-          <div class="text-xs font-light">
+          <div class="text-sm font-light">
             <%= link_to preview_contract_modal_path(license_id: license.id.presence || License.count + 1, entity_type: Track.name, track_id: nil, contract_type:),
               data: { turbo_stream: true }, class: "text-accent hover:text-accent-dim" do %>
               <%= t("contracts.form.preview_contract") %>

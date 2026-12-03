@@ -2,8 +2,8 @@
   <%# the width of the image in rem is (taiwind_size - 2) / 4 %>
   <%= render Tracks::PlayableCoverPhoto.new(track:, queue_scope: "admin:tracks:index", size: 10, go_to_track: track.kept?, playable: track.kept?) %>
 
-  <div class="flex flex-col justify-start items-start gap-0.5 px-3 text-[0.6rem] mt-2 w-full">
-    <div class="flex justify-start items-stretch text-xs overflow-x-auto whitespace-nowrap w-full max-w-full">
+  <div class="flex flex-col justify-start items-start gap-0.5 px-3 text-xs mt-2 w-full">
+    <div class="flex justify-start items-stretch text-sm overflow-x-auto whitespace-nowrap w-full max-w-full">
       <p class="truncate mb-2"><%= track.title %></p>
       <% if track.kept? %>
         <%= seperator_char_ui(class: "px-1") %>
@@ -37,7 +37,7 @@
     </div>
   </div>
 
-  <div class="flex justify-between items-center text-[0.6rem] px-1 mt-4">
+  <div class="flex justify-between items-center text-xs px-1 mt-4">
     <div class="<%= track_file_upload_indicator_styles(track.preview) %>">Free</div>
     <div class="<%= track_file_upload_indicator_styles(track.untagged_mp3) %>">MP3</div>
     <div class="<%= track_file_upload_indicator_styles(track.untagged_wav) %>">WAV</div>

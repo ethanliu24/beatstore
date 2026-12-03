@@ -17,7 +17,7 @@
     <div class="flex-1 flex justify-center items-center gap-2" data-controller="char-count">
       <%= f.text_field :content, autofocus: false, maxlength: Comment::MAX_COMMENT_LENGTH,
         autocomplete: "off", required: true, data: { char_count_target: "input", action: "input->char-count#count" },
-        class: "focus:outline-none focus:ring-0 focus:border-b-primary-txt border-b-secondary-txt/60 border-b-1 w-full text-md p-2 cursor-select"
+        class: "focus:outline-none focus:ring-0 focus:border-b-primary-txt border-b-secondary-txt/60 border-b-1 w-full text-base p-2 cursor-select"
       %>
       <div class="char-count">
         <span data-char-count-target="count" data-comment-form-target="charCount">0</span><%= "/#{Comment::MAX_COMMENT_LENGTH}" %>

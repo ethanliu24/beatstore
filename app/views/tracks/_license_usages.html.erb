@@ -1,5 +1,5 @@
 <div class="my-4">
-  <p class="font-thin text-[0.7rem] italic">
+  <p class="text-sm italic wrap-anywhere">
     <%= t(
       "track.exclusive_purchase_instruction_html",
       producer_email: "<span class='font-bold'>#{Settings.email.producer}</span>".html_safe,
@@ -31,14 +31,14 @@
         } do %>
           <button id=<%= dom_id(license, "#{:tab}_#{partial_id}") %>
             class="<%= "
-              flex flex-col justify-start items-start gap-1 w-full p-3 border-1 rounded-xl cursor-pointer h-full
+              flex flex-col justify-start items-start gap-1 w-full p-3 text-left wrap-anywhere border-1 rounded-xl cursor-pointer h-full
               #{i == 0 ? "border-accent" : "border-secondary-txt/30"}
             " %>"
             data-tabs-target="#<%= dom_id(license, partial_id.to_sym) %>"
             type="button" role="tab" aria-controls="<%= dom_id(license, partial_id.to_sym) %>" aria-selected="false">
-            <p class="text-sm text-left"><%= license.title %></p>
-            <p class="text-[0.7rem] font-light"><%= price_with_currency(license) %></p>
-            <p class="text-[0.6rem] text-secondary-txt"><%= track_files_delivered(license) %></p>
+            <p class="text-base"><%= license.title %></p>
+            <p class="text-sm font-light"><%= price_with_currency(license) %></p>
+            <p class="text-xs text-secondary-txt"><%= track_files_delivered(license) %></p>
           </button>
         <% end %>
       <% end %>
@@ -80,9 +80,9 @@
               icon: "radio"
             }
           ].each do |data| %>
-            <li class="flex justify-start items-center gap-2 text-secondary-txt text-xs">
+            <li class="flex justify-start items-center gap-2 text-secondary-txt text-sm wrap-anywhere">
               <%= icon data[:icon], class: "w-4 h-4 min-w-4 min-h-4 aspect-square" %>
-              <p class="text-[0.6rem]"><%= data[:phrase] %></p>
+              <p><%= data[:phrase] %></p>
             </li>
           <% end %>
         </ul>
@@ -90,7 +90,7 @@
     <% end %>
   </div>
 <% else %>
-  <p class="w-full flex justify-center items-center text-secondary-txt italic font-light py-2 text-xs">
+  <p class="w-full flex justify-center items-center text-secondary-txt italic font-light py-2 text-sm">
     <%= t("track.show.licensing.no_licenses") %>
   </p>
 <% end %>

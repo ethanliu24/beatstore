@@ -1,7 +1,7 @@
 <% items = current_cart&.items || [] %>
 <% item_count = items.size %>
 <div class="p-4 text-gray-900 dark:text-white w-70 min-w-70 max-w-70 select">
-  <div class="text-[1rem] mb-4"><%= t("cart.nav.title", count: item_count) %></div>
+  <div class="text-base mb-4"><%= t("cart.nav.title", count: item_count) %></div>
 
   <% if item_count.zero? %>
     <div class="flex flex-col justify-center items-center w-full h-full py-10 text-center">
@@ -28,13 +28,13 @@
               <p class="truncate w-full"><%= title %></p>
             <% end %>
             <% if available %>
-              <div class="flex justify-start items-center gap-1 truncate w-full text-[0.6rem] font-light text-secondary-txt">
+              <div class="flex justify-start items-center gap-1 truncate w-full text-xs font-light text-secondary-txt">
                 <p><%= item.product_type %></p>
                 <%= seperator_char_ui %>
                 <p><%= item.license.title %></p>
               </div>
             <% else %>
-              <p class="text-xs text-error"><%= t("cart.item_unavailable") %></p>
+              <p class="text-sm text-error"><%= t("cart.item_unavailable") %></p>
             <% end %>
           </div>
           <%= content_tag :div, item.license.price.format if available %>

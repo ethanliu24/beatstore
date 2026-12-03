@@ -1,7 +1,7 @@
 <% title(t("pages.home.tab_title")) %>
 
 <div class="w-full h-full">
-  <div class="relative w-full h-screen">
+  <div class="relative w-full min-h-svh flex">
     <%# Image %>
     <div class="absolute inset-0 bg-cover bg-fixed bg-center bg-no-repeat filter grayscale"
       style="background-image:url('<%= asset_path(hero_banner) %>');"></div>
@@ -13,19 +13,19 @@
     <div class="absolute inset-0 bg-linear-to-t from-background/80 to-transparent"></div>
 
     <%# Content %>
-    <div class="relative w-full h-full flex justify-center items-center">
+    <div class="relative w-full flex justify-center items-center py-12">
       <div class="flex flex-col justify-center items-center gap-1">
         <%= content_tag :h1, class: "font-black text-center text-5xl max-sm:text-3xl px-2" do %>
           <%= t("pages.home.hero.title").html_safe %>
         <% end %>
-        <%= content_tag :h2, t("pages.home.hero.subtitle"), class: "font-thin text-center text-lg max-sm:text-sm px-2" %>
+        <%= content_tag :h2, t("pages.home.hero.subtitle"), class: "text-center text-base sm:text-lg px-2" %>
 
         <div class="mt-4 flex justify-between items-stretch gap-6 max-md:gap-4 max-md:flex-col">
           <%= form_with url: tracks_path, method: :get, local: true do |f| %>
             <span class="relative flex-1 w-full">
               <%= icon "search", class: "absolute w-4 aspect-square top-1/2 left-0 -translate-y-1/2 ml-3 text-black pt-[5px]" %>
               <%= f.text_field "q[#{:title_or_description_or_tags_name_i_cont}]", autocomplete: "off", autofocus: false, placeholder: t("pages.home.hero.search.placeholder"),
-                class: "px-9 py-3 text-xs rounded-full bg-white text-black overflow-hidden whitespace-nowrap
+                class: "px-9 py-3 text-base rounded-full bg-white text-black overflow-hidden whitespace-nowrap
                   min-w-40 w-[45vw] max-md:w-[60vw] max-sm:w-[80vw]
                   focus:outline-none focus:ring-1 focus:ring-accent rounded",
                 style: "text-overflow: ellipsis;" %>
@@ -37,7 +37,7 @@
 
           <%= link_to tracks_path,
             class: "mr-auto flex justify-center items-center gap-2 bg-black border-2 border-accent/60 rounded-full
-              cursor-pointer text-white hover:text-accent text-xs max-md:text-[0.6rem] font-bold px-3 py-2 text-nowrap" do %>
+              cursor-pointer text-white hover:text-accent text-sm font-bold px-3 py-2 text-nowrap" do %>
             <%= icon "cloud-search", class: "text-accent max-md:w-4" %>
             <%= t("pages.home.hero.explore") %>
           <% end %>
@@ -47,7 +47,7 @@
   </div>
 
   <section class="home-section">
-    <div class="px-16 flex flex-col justify-start items-start gap-10 w-full">
+    <div class="px-4 sm:px-8 lg:px-16 flex flex-col justify-start items-start gap-10 w-full">
       <% [
         { rec: t("pages.home.recs.latest"), tracks: @recs[:latest], see_more_link: nil },
         { rec: t("pages.home.recs.popular"), tracks: @recs[:popular], see_more_link: nil },
@@ -64,7 +64,7 @@
 
       <div class="w-full" data-controller="button-scroll">
         <div class="flex justify-between items-center">
-          <h2 class="tracking-wider text-sm mb-2"><%= t("pages.home.recs.groups.title") %></h2>
+          <h2 class="tracking-wider text-base mb-2"><%= t("pages.home.recs.groups.title") %></h2>
 
           <div class="flex justify-end items-center gap-1">
             <button data-action="click->button-scroll#scrollLeft" class="hover:bg-hover cursor-pointer rounded-full p-1">
@@ -74,7 +74,7 @@
               <%= icon "chevron-right", class: "w-4 h-4 aspect-square" %>
             </button>
 
-            <%= link_to t("pages.home.recs.groups.see_all"), explore_tracks_path, class: "text-[0.6rem] hover:underline ml-2" %>
+            <%= link_to t("pages.home.recs.groups.see_all"), explore_tracks_path, class: "text-sm hover:underline ml-2" %>
           </div>
         </div>
 
@@ -89,13 +89,13 @@
     <div class="w-full flex justify-center items-center flex-wrap gap-4 max-sm:gap-2 py-4 px-4">
       <%= link_to tracks_path,
         class: "flex justify-center items-center gap-2 bg-black border-2 border-accent/60 rounded-full
-          cursor-pointer text-white hover:text-accent text-xs max-md:text-[0.6rem] font-bold px-3 py-1.5 text-nowrap" do %>
+          cursor-pointer text-white hover:text-accent text-sm font-bold px-3 py-1.5 text-nowrap" do %>
         <%= icon "cloud-search", class: "text-accent max-md:w-4" %>
         <%= t("pages.home.recs.browse_all") %>
       <% end %>
       <%= link_to explore_tracks_path,
         class: "flex justify-center items-center gap-2 bg-black border-2 border-primary-txt/90 rounded-full
-          cursor-pointer text-primary-txt hover:text-accent text-xs max-md:text-[0.6rem] font-bold px-3 py-1.5 text-nowrap" do %>
+          cursor-pointer text-primary-txt hover:text-accent text-sm font-bold px-3 py-1.5 text-nowrap" do %>
         <%= icon "star", variant: "filled", class: "text-primary-txt/90 max-md:w-4" %>
         <%= t("pages.home.recs.browse_by_group") %>
       <% end %>

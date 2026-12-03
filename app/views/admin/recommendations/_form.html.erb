@@ -3,7 +3,7 @@
     <%= t("admin.recommendations.form.#{recommendation.persisted? ? "update" : "create"}") %>
   </h1>
 
-  <%= link_to admin_recommendations_path, class: "text-xs font-light flex justify-center items-center gap-1 hover:bg-secondary-bg p-2 rounded-full w-fit whitespace-nowrap mb-4" do %>
+  <%= link_to admin_recommendations_path, class: "text-sm font-light flex justify-center items-center gap-1 hover:bg-secondary-bg p-2 rounded-full w-fit whitespace-nowrap mb-4" do %>
     <%= icon "arrow-left", class: "w-4 h-4" %>
     <%= t("admin.recommendations.form.back") %>
   <% end %>
@@ -69,7 +69,7 @@
             <% tags.each do |tag| %>
               <div
                 class="flex justify-center items-center gap-1 cursor-pointer
-                  rounded-full text-[0.6rem] whitespace-nowrap border px-2 py-0.5 select-none
+                  rounded-full text-xs whitespace-nowrap border px-2 py-0.5 select-none
                   <%= tag[:selected] ? "recs-tag-selected" : "recs-tag-unselected" %>"
                 data-action="click->recs-tag-select#toggle"
                 data-tag-name="<%= tag[:name] %>"

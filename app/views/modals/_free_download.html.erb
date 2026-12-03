@@ -9,24 +9,24 @@
           action: "submit->free-download#submit",
           filename: track.preview.blob&.filename
         }, turbo: false do |f| %>
-          <p class="text-xs text-secondary-txt"><%= t("modal.free_download.instruction") %></p>
+          <p class="text-base text-secondary-txt"><%= t("modal.free_download.instruction") %></p>
 
           <div class="flex flex-col justify-start items-stretch gap-2 my-4">
             <div class="flex flex-col justify-start gap-1">
-              <%= f.label :customer_name, t("modal.free_download.form.customer_name"), class: "text-bold text-[0.6rem]" %>
+              <%= f.label :customer_name, t("modal.free_download.form.customer_name"), class: "font-bold text-sm" %>
               <%= f.text_field :customer_name, value: download_info[:customer_name], autofocus: false, required: true,
-                class: "border-1 border-secondary-txt outline-none rounded text-sm px-1 py-1" %>
+                class: "border-1 border-secondary-txt outline-none rounded text-base px-1 py-1" %>
             </div>
 
             <div class="flex flex-col justify-start gap-1">
-              <%= f.label :email, t("modal.free_download.form.email"), class: "font-bold text-[0.6rem]" %>
+              <%= f.label :email, t("modal.free_download.form.email"), class: "font-bold text-sm" %>
               <%= f.email_field :email, value: download_info[:email], autofocus: false, required: true,
-                class: "border-1 border-secondary-txt outline-none rounded text-sm px-1 py-1" %>
+                class: "border-1 border-secondary-txt outline-none rounded text-base px-1 py-1" %>
             </div>
           </div>
 
         <% free_license = track.licenses.kept.find { |l| l.price_cents == 0 } %>
-        <p class="text-[0.6rem] italic font-light text-secondary-txt"><%= t(
+        <p class="text-sm italic font-light text-secondary-txt"><%= t(
           "modal.free_download.aggrement_html",
           tos_link: link_to(t("label.terms_of_service"), terms_of_service_path,
             target: "_blank", rel: "noopener noreferrer", class: "underline text-accent").html_safe,
@@ -36,7 +36,7 @@
             download_contract_path(id: free_license.presence || 0, entity: Track.name, entity_id: track.id),
             target: "_blank", rel: "noopener noreferrer", class: "underline text-accent").html_safe
         ) %></p>
-        <%= f.submit t("modal.free_download.form.submit"), class: "button mt-4 py-1.5 text-center w-full text-xs" %>
+        <%= f.submit t("modal.free_download.form.submit"), class: "button mt-4 py-1.5 text-center w-full text-sm" %>
       <% end %>
     </div>
   <% end %>

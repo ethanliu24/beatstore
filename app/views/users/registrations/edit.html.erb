@@ -4,7 +4,7 @@
   <h2 class="font-bold text-center"><%= t("authentication.edit_credentials") %></h2>
 
   <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-    <div class="flash flash-error flex flex-col justify-center items-center gap-0.5 my-4 text-[0.6rem]">
+    <div class="flash flash-error flex flex-col justify-center items-center gap-0.5 my-4 text-sm">
       <p><%= t("authentication.currently_wating_email_confirmation", email: resource.unconfirmed_email) %></p>
       <p class="underline"><%= link_to t("authentication.no_confirmation_instructions"), new_confirmation_path(resource_name) %></p>
     </div>
