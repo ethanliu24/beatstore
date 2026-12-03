@@ -73,7 +73,11 @@ Rails.application.routes.draw do
       get :quick_stats
     end
 
-    resources :tracks, except: [ :show ]
+    resources :tracks, except: [ :show ] do
+      get :discarded, on: :collection
+      patch :restore, on: :member
+      delete :hard_delete, on: :member
+    end
 
     resources :licenses, except: [ :show ] do
       member do

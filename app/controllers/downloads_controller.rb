@@ -10,7 +10,7 @@ class DownloadsController < ApplicationController
     @free_download = FreeDownload.find(params[:id])
     @track = @free_download.track
 
-    unless file_exists?(@track.preview)
+    unless @track && file_exists?(@track.preview)
       head :not_found
       return
     end

@@ -24,4 +24,14 @@ RSpec.describe Admin::TrackComponent, type: :component do
     expect(rendered).to have_css("div.dropdown", count: 1)
     expect(rendered).to have_css("li.dropdown-item", count: 4)
   end
+
+  it "limits the actions for discarded tracks to restore and confirmed permanent deletion" do
+    track.discard!
+
+    expect(rendered).to have_css("li.dropdown-item", count: 2)
+    expect(rendered).to have_button("Restore")
+    expect(rendered).to have_css("form[data-turbo-confirm] button", text: "Permanently delete")
+    expect(rendered).not_to have_css("[data-controller='playable-cover-photo']")
+    expect(rendered).not_to have_css("a")
+  end
 end

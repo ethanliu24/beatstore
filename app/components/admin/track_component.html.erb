@@ -1,12 +1,14 @@
 <div id="<%= dom_id track %>" class="flex flex-col justify-start items-stretch bg-secondary-bg/40 dark:bg-secondary-bg/70 w-42 h-fit rounded p-1">
   <%# the width of the image in rem is (taiwind_size - 2) / 4 %>
-  <%= render Tracks::PlayableCoverPhoto.new(track:, queue_scope: "admin:tracks:index", size: 10) %>
+  <%= render Tracks::PlayableCoverPhoto.new(track:, queue_scope: "admin:tracks:index", size: 10, go_to_track: track.kept?, playable: track.kept?) %>
 
   <div class="flex flex-col justify-start items-start gap-0.5 px-3 text-[0.6rem] mt-2 w-full">
     <div class="flex justify-start items-stretch text-xs overflow-x-auto whitespace-nowrap w-full max-w-full">
       <p class="truncate mb-2"><%= track.title %></p>
-      <%= seperator_char_ui(class: "px-1") %>
-      <p class="<%= track.is_public? ? "text-success" : "text-error" %>"><%= track.is_public? ? "Public" : "Private" %></p>
+      <% if track.kept? %>
+        <%= seperator_char_ui(class: "px-1") %>
+        <p class="<%= track.is_public? ? "text-success" : "text-error" %>"><%= track.is_public? ? "Public" : "Private" %></p>
+      <% end %>
     </div>
 
     <div class="flex justify-start items-center gap-1">
@@ -51,33 +53,49 @@
 
       <% dropdown.with_section do %>
         <ul>
-          <li class="dropdown-item" data-track-id="<%= track.id %>" data-action="click->audio#play">
-            <%= icon "player-play", class: "aspect-square w-3" %>
-            <%= t("label.play") %>
-          </li>
-          <li class="dropdown-item">
-            <%= render Ui::Dropdown::LinkComponent.new(
-              url: edit_admin_track_path(track),
-              text: t("label.edit"),
-              icon: "pencil",
-              icon_size: 3
-            ) %>
-          </li>
-          <li class="dropdown-item">
-            <%= render Ui::Dropdown::LinkComponent.new(
-              url: track_path(id: track.slug_param),
-              text: t("admin.see_track"),
-              icon: "eye",
-              icon_size: 3
-            ) %>
-          </li>
-          <li class="dropdown-item text-error">
-            <%= button_to admin_track_path(track), method: :delete,
-              class: "dropdown-link gap-2", data: { turbo_confirm: "Are you sure?" } do %>
-              <%= icon "trash", class: "aspect-square w-3" %>
-              <%= t("label.delete") %>
-            <% end %>
-          </li>
+          <% if track.discarded? %>
+            <li class="dropdown-item">
+              <%= button_to restore_admin_track_path(track), method: :patch, class: "dropdown-link gap-2" do %>
+                <%= icon "reload", class: "aspect-square w-3" %>
+                <%= t("admin.track.restore.action") %>
+              <% end %>
+            </li>
+            <li class="dropdown-item text-error">
+              <%= button_to hard_delete_admin_track_path(track), method: :delete, class: "dropdown-link gap-2",
+                form: { data: { turbo_confirm: t("admin.track.hard_delete.confirm") } } do %>
+                <%= icon "trash", class: "aspect-square w-3" %>
+                <%= t("admin.track.hard_delete.action") %>
+              <% end %>
+            </li>
+          <% else %>
+            <li class="dropdown-item" data-track-id="<%= track.id %>" data-action="click->audio#play">
+              <%= icon "player-play", class: "aspect-square w-3" %>
+              <%= t("label.play") %>
+            </li>
+            <li class="dropdown-item">
+              <%= render Ui::Dropdown::LinkComponent.new(
+                url: edit_admin_track_path(track),
+                text: t("label.edit"),
+                icon: "pencil",
+                icon_size: 3
+              ) %>
+            </li>
+            <li class="dropdown-item">
+              <%= render Ui::Dropdown::LinkComponent.new(
+                url: track_path(id: track.slug_param),
+                text: t("admin.see_track"),
+                icon: "eye",
+                icon_size: 3
+              ) %>
+            </li>
+            <li class="dropdown-item text-error">
+              <%= button_to admin_track_path(track), method: :delete,
+                class: "dropdown-link gap-2", data: { turbo_confirm: "Are you sure?" } do %>
+                <%= icon "trash", class: "aspect-square w-3" %>
+                <%= t("label.delete") %>
+              <% end %>
+            </li>
+          <% end %>
         </ul>
       <% end %>
     <% end %>
