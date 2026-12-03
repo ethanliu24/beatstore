@@ -18,10 +18,12 @@ module BackUps
             raise SnapshotBackupFailed, "backup file dump result not ok"
           end
 
-          Rails.error.handle do
-            BackUps::UploadToCloudService.instance.call(backup, db_key:)
-          end
-
+          BackUps::UploadToCloudService.instance.call(backup, db_key:)
+        rescue SnapshotBackupFailed => e
+          raise e
+        rescue => e
+          raise SnapshotBackupFailed, e.message
+        else
           Metric.track(Metrics::Name::PERFORM_SNAPSHOT_BACKUP_RESULT, tags: {
             status: :success,
             db_key:
@@ -35,7 +37,7 @@ module BackUps
           db_key:
         })
 
-        raise e
+        Rails.error.report(e)
       end
     end
   end

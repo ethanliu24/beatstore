@@ -4,10 +4,20 @@ defaults: &metrics_clean_up
   queue: low
   schedule: every day at 12pm
 
+defaults: &weekly_backup
+  description: "Weekly database snapshot backup."
+  class: Recurring::WeeklyBackupJob
+  queue: low
+  schedule: every week at 12am
+
 development:
   metrics_clean_up:
     <<: *metrics_clean_up
+  weekly_backup:
+    <<: *weekly_backup
 
 production:
   metrics_clean_up:
     <<: *metrics_clean_up
+  weekly_backup:
+    <<: *weekly_backup
