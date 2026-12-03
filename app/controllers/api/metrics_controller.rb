@@ -16,12 +16,7 @@ class Api::MetricsController < ApplicationController
   end
 
   def order_fulfillment_result
-    metrics = service(Metrics::Name::ORDER_FULFILLMENT_RESULT)
-      .pie_chart_metrics(group: :status)
-      .count
-      .compact
-
-    render json: metrics
+    render json: result_counts(Metrics::Name::ORDER_FULFILLMENT_RESULT, group: :status)
   end
 
   def metrics_clean_up_finished
@@ -32,7 +27,27 @@ class Api::MetricsController < ApplicationController
     render json: metrics
   end
 
+  def backup_pg_dump_result
+    render json: result_counts(Metrics::Name::BACKUP_PG_DUMP_RESULT, group: :success)
+  end
+
+  def backup_google_drive_upload_result
+    render json: result_counts(Metrics::Name::BACKUP_GOOGLE_DRIVE_UPLOAD_RESULT, group: :status)
+  end
+
+  def clean_up_backup_artifact_result
+    render json: result_counts(Metrics::Name::CLEAN_UP_BACKUP_ARTIFACT_RESULT, group: :status)
+  end
+
+  def perform_snapshot_backup_result
+    render json: result_counts(Metrics::Name::PERFORM_SNAPSHOT_BACKUP_RESULT, group: :status)
+  end
+
   private
+
+  def result_counts(event_name, group:)
+    service(event_name).pie_chart_metrics(group:).count.compact
+  end
 
   def service(event_name)
     Metrics::BuildChartMetricsService.new(event_name:, window: @window)
