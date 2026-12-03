@@ -5,13 +5,11 @@ module AcceptLegalPolicies
 
   def new_policies_for_user
     current_accepted = current_or_guest_user&.legal_policies_acceptance
-    return {} unless current_accepted
-
     versions = Templates::LegalTemplates.current_versions
 
-    new_tos_version = versions.tos != current_accepted.tos_version
-    new_privacy_version = versions.privacy != current_accepted.privacy_version
-    new_cookies_version = versions.cookies != current_accepted.cookies_version
+    new_tos_version = versions.tos != current_accepted&.tos_version
+    new_privacy_version = versions.privacy != current_accepted&.privacy_version
+    new_cookies_version = versions.cookies != current_accepted&.cookies_version
 
     updated_versions = {}
     updated_versions[:terms_of_service] = versions.tos if new_tos_version
@@ -26,10 +24,10 @@ module AcceptLegalPolicies
   end
 
   def accept_latest_policies!
-    return unless has_pending_policies?
+    return unless user && has_pending_policies?
 
     Users::UpdateAcceptedLegalPoliciesService.new(
-      user: current_or_guest_user,
+      user:,
       accepted_tos_version: current_versions.tos,
       accepted_privacy_version: current_versions.privacy,
       accepted_cookies_version: current_versions.cookies

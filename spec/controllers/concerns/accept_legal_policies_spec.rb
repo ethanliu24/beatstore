@@ -42,6 +42,8 @@ RSpec.describe AcceptLegalPolicies, type: :model do
       end
 
       it "returns an empty hash when the user is fully up to date" do
+        user.legal_policies_acceptance.update!(cookies_version: Templates::LegalTemplates.current_versions.cookies)
+
         expect(instance.new_policies_for_user).to eq({})
       end
     end

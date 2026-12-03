@@ -13,6 +13,7 @@ RSpec.describe PagesController, type: :request do
       html = Nokogiri::HTML(response.body)
       expect(html.at_css("#nav_cart_total_price").text).to eq("$0.00")
       expect(html.at_css("#navbar_cart_content").text).to include(I18n.t("cart.nav.empty_title"))
+      expect(html.at_css("#legal-policies-acceptance-popup")).to be_present
       expect(session[:guest_user_id]).to be_nil
     end
   end
@@ -64,6 +65,12 @@ RSpec.describe PagesController, type: :request do
       get cookies_path
 
       expect(response.body).to include("Cookies Policy")
+    end
+
+    it "shows the policy prompt when a fresh visitor lands directly on the cookie policy" do
+      get cookies_path
+
+      expect(response.body).to include('id="legal-policies-acceptance-popup"')
     end
   end
 end
