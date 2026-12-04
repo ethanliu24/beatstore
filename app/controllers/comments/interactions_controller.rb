@@ -44,7 +44,7 @@ class Comments::InteractionsController < ApplicationController
   private
 
   def set_comment
-    @comment = Comment.kept.find(params[:id])
+    @comment = Comment.visible.find(params[:id])
   end
 
   def create_interaction(interaction_type)

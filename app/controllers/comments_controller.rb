@@ -71,9 +71,9 @@ class CommentsController < ApplicationController
 
   def set_comment
     @comment = if current_user.admin?
-      Comment.kept.find(params[:id])
+      Comment.visible.find(params[:id])
     else
-      current_user.comments.kept.find(params[:id])
+      current_user.comments.visible.find(params[:id])
     end
   end
 end

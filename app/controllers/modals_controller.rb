@@ -23,7 +23,7 @@ class ModalsController < ApplicationController
   end
 
   def delete_comment
-    comment = Comment.kept.find(params[:id])
+    comment = Comment.visible.find(params[:id])
     render_modal(partial: "modals/delete_comment", locals: { comment: })
   end
 

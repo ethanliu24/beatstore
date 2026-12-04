@@ -16,6 +16,8 @@ class Comment < ApplicationRecord
 
   has_many :interactions, class_name: "Comment::Interaction", dependent: :destroy
 
+  scope :visible, -> { kept.where(user_id: User.kept.select(:id)) }
+
   class << self
     def valid_entity_types
       [ Track ].map { |cls| cls.name }

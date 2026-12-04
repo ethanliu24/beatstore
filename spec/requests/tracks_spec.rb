@@ -62,6 +62,22 @@ RSpec.describe TracksController, type: :request do
       expect(response).to be_successful
     end
 
+    it "hides and excludes comments by discarded users from the count" do
+      create(:comment, entity: track, content: "Visible comment")
+      discarded_user = create(:user, email: "discarded@example.com", username: "discarded")
+      hidden_comment = create(:comment, entity: track, user: discarded_user, content: "Comment by discarded user")
+      discarded_user.discard!
+
+      get track_url(id: track.slug_param)
+
+      expect(response).to be_successful
+      expect(response.body).to include("Visible comment")
+      expect(response.body).not_to include(hidden_comment.content)
+      expect(Capybara.string(response.body)).to have_css(
+        "#track-show-comment-title", text: "#{I18n.t('label.comments')} (1)"
+      )
+    end
+
     it "caps the number of similar tracks recommended" do
       (TracksController::SIMILAR_TRACKS_RECOMMENDATION_LIMIT + 1).times do |i|
         t = create(:track_with_files, title: "RECOMMENDED_TRACK")

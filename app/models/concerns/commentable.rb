@@ -8,7 +8,7 @@ module Commentable
   end
 
   def undiscarded_comments
-    comments.kept
+    comments.visible
   end
 
   def num_comments
