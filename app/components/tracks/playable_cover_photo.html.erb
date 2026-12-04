@@ -1,6 +1,8 @@
 <div
-  class="relative"
-  style="<%= "#{image_size}" %>"
+  class="relative size-full"
+  <% if (dimensions = image_size) %>
+    style="<%= dimensions %>"
+  <% end %>
   <% if playable %>
     data-controller="playable-cover-photo"
     data-playable-cover-photo-target="container"

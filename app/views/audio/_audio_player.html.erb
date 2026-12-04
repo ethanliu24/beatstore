@@ -8,30 +8,30 @@
 
   <div data-controller="audio-player-user-actions" data-audio-player-user-actions-audio-player-outlet="#audio-player-controller" class="w-full h-full">
     <audio id="audio-player-src" data-audio-player-target="audio"></audio>
-    <div class="flex flex-wrap justify-between items-center gap-2 lg:gap-6 w-full py-2 px-2 sm:px-4 lg:px-8 rounded-2xl border-1 border-secondary-txt/30 bg-background">
-      <div class="relative flex items-stretch gap-2 sm:gap-4 grow basis-24 min-w-0">
-        <div class="flex justify-center items-center bg-secondary-bg rounded shrink-0 w-7 h-7 aspect-square">
+    <div class="flex flex-nowrap items-center gap-2 lg:gap-6 w-full py-2 px-2 sm:px-4 lg:px-8 rounded-full border-1 border-secondary-txt/30 bg-background whitespace-nowrap">
+      <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
+        <div class="relative flex size-7 shrink-0 items-center justify-center rounded bg-secondary-bg">
           <%= icon "photo-scan", class: "w-3/4 h-3/4" %>
-          <img data-audio-player-target="coverPhoto" src="" draggable="false" class="w-7 aspect-square rounded hidden absolute top-0 left-0">
+          <img data-audio-player-target="coverPhoto" src="" draggable="false" class="absolute inset-0 hidden size-full rounded object-cover">
         </div>
-        <div class="flex flex-col justify-between items-start min-w-0">
-          <p class="text-sm truncate w-full" data-audio-player-target="title"></p>
-          <div class="flex justify-start items-center gap-1 text-xs text-secondary-txt flex-wrap">
-            <p data-audio-player-target="bpm"></p>
+        <div class="min-w-0">
+          <p class="truncate text-sm leading-tight" data-audio-player-target="title"></p>
+          <div class="truncate text-xs leading-tight text-secondary-txt">
+            <span data-audio-player-target="bpm"></span>
             <%= seperator_char_ui %>
-            <p data-audio-player-target="key"></p>
+            <span data-audio-player-target="key"></span>
           </div>
         </div>
       </div>
       <div class="flex justify-center items-center gap-2 lg:gap-4 shrink-0 cursor-pointer">
-        <div class="w-fit" data-audio-player-target="playerModeContainer" data-action="click->audio-player#switchMode">
-          <%= icon "arrow-forward-up", class: "aspect-square w-3 max-xs:hidden text-secondary-txt hover:text-accent", data: { player_mode: "next" } %>
-          <%= icon "repeat", class: "aspect-square w-3 max-xs:hidden text-secondary-txt hover:text-accent hidden", data: { player_mode: "repeat" } %>
-          <%= icon "arrows-shuffle", class: "aspect-square w-3 max-xs:hidden text-secondary-txt hover:text-accent hidden", data: { player_mode: "shuffle" } %>
+        <div class="w-fit max-xs:hidden" data-audio-player-target="playerModeContainer" data-action="click->audio-player#switchMode">
+          <%= icon "arrow-forward-up", class: "aspect-square w-3 text-secondary-txt hover:text-accent", data: { player_mode: "next" } %>
+          <%= icon "repeat", class: "aspect-square w-3 text-secondary-txt hover:text-accent hidden", data: { player_mode: "repeat" } %>
+          <%= icon "arrows-shuffle", class: "aspect-square w-3 text-secondary-txt hover:text-accent hidden", data: { player_mode: "shuffle" } %>
         </div>
         <%= icon "player-track-prev", variant: "filled", class: "aspect-square w-3",
           data: { action: "click->audio-player#prevTrack", audio_player_target: "prevBtn" } %>
-        <%= icon "player-pause", variant: "filled", class: "aspect-square w-5 hidden",
+        <%= icon "player-pause", variant: "filled", class: "aspect-square w-5 max-sm:w-4 hidden",
           data: { action: "click->audio-player#pauseAudio", audio_player_target: "pauseBtn" } %>
         <%= icon "player-play", variant: "filled", class: "aspect-square w-5 max-sm:w-4",
           data: { action: "click->audio-player#resumeAudio", audio_player_target: "resumeBtn" } %>
@@ -47,22 +47,22 @@
         max="100"
         value="0"
         step="0.1"
-        class="flex-1 min-w-12 h-[2px] cursor-pointer accent-accent max-2xs:hidden"
+        class="flex-1 min-w-0 h-0.5 cursor-pointer accent-accent max-2xs:hidden"
         data-action="change->audio-player#seek"
         data-audio-player-target="progressBar"
       />
-      <div class="flex justify-between items-center gap-2 lg:gap-5 shrink-0 cursor-pointer">
-        <div class="max-md:hidden">
+      <div class="flex shrink-0 items-center gap-2 lg:gap-5 cursor-pointer">
+        <div class="hidden items-center md:flex">
           <% if current_user %>
             <%= icon "heart", class: "w-3 h-3",
               data: { action: "click->audio-player-user-actions#likeTrack", audio_player_target: "likeBtn" } %>
           <% else %>
-            <%= link_to auth_prompt_modal_path, data: { turbo_stream: true } do %>
+            <%= link_to auth_prompt_modal_path, class: "block", data: { turbo_stream: true } do %>
               <%= icon "heart", class: "w-3 h-3", data: { audio_player_target: "likeBtn" } %>
             <% end %>
           <% end %>
-        <%= icon "heart", variant: "filled", class: "w-3 h-3",
-          data: { action: "click->audio-player-user-actions#unlikeTrack", audio_player_target: "unlikeBtn" } %>
+          <%= icon "heart", variant: "filled", class: "w-3 h-3 hidden",
+            data: { action: "click->audio-player-user-actions#unlikeTrack", audio_player_target: "unlikeBtn" } %>
         </div>
 
         <%= render Ui::DropdownComponent.new(
@@ -71,7 +71,7 @@
           trigger_action: "hover",
           classes: "z-10 hidden p-2 w-32 bg-secondary-bg border-1 border-background rounded"
         ) do |dropdown| %>
-          <%= dropdown.with_trigger_button(id: "volume-slider", classes: "w-fit h-fit max-sm:hidden") do %>
+          <%= dropdown.with_trigger_button(id: "volume-slider", classes: "hidden items-center sm:flex") do %>
             <%= icon "volume", class: "w-4 h-4", data: { audio_player_target: "volumeOnBtn" } %>
             <%= icon "volume-off", class: "w-4 h-4 hidden", data: { audio_player_target: "volumeOffBtn" } %>
           <% end %>
@@ -98,7 +98,7 @@
 
         <%# More dropdown %>
         <%= render Ui::DropdownComponent.new(id: "audio-player-more", position: "top") do |dropdown| %>
-          <%= dropdown.with_trigger_button(id: "audio-player-more") do %>
+          <%= dropdown.with_trigger_button(id: "audio-player-more", classes: "flex items-center") do %>
             <%= icon "dots", class: "w-4 h-4 cursor-pointer" %>
           <% end %>
 
