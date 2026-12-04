@@ -75,7 +75,7 @@ end
 gem "tailwindcss-ruby", "~> 4.3"
 gem "tailwindcss-rails", "~> 4.7"
 gem "rails_icons", "~> 1.9"
-gem "view_component", "~> 4.12"
+gem "view_component", "~> 4.25"
 gem "cocoon"
 gem "countries", "~> 8.0"
 gem "redcarpet"
