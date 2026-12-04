@@ -45,9 +45,9 @@
           <span data-char-count-target="count">0</span><%= "/#{max_display_name_length}" %>
         </div>
       </div>
-      <%= form.text_field :display_name, autofocus: true, maxlength: max_display_name_length,
+      <%= form.text_field :display_name, maxlength: max_display_name_length,
         data: { char_count_target: "input", action: "input->char-count#count" },
-        class: "focus:outline-none focus:ring-0 border-b-1 w-full text-2xl p-2 cursor-select"
+        class: "focus:outline-none focus:ring-0 focus:border-b-primary-txt border-b-secondary-txt/60 border-b-1 w-full text-2xl p-2 cursor-select"
       %>
     </div>
   </div>
@@ -59,7 +59,7 @@
         <span data-char-count-target="count">0</span><%= "/#{max_user_bio_length}" %>
       </div>
     </div>
-    <%= form.text_area :biography, autofocus: true, class: "content-input resize-none min-h-40", maxlength: max_user_bio_length,
+    <%= form.text_area :biography, class: "content-input resize-none min-h-40", maxlength: max_user_bio_length,
       data: { char_count_target: "input", action: "input->char-count#count" } %>
   </div>
 

@@ -27,7 +27,7 @@
       <% end %>
 
       <%= dropdown.with_section do %>
-        <div class="p-2 rounded flex flex-wrap gap-1 max-w-48 w-fit bg-background border border-accent/40 shadow-xs shadow-accent">
+        <div class="p-2 rounded flex flex-wrap gap-1 max-w-48 w-fit bg-background border border-secondary-bg">
           <% tags.each do |tag| %>
             <%= content_tag :span, data: dropdown_tag_data do %>
               <%= render TagComponent.new(name: tag.name) %>

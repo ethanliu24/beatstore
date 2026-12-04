@@ -21,6 +21,14 @@ RSpec.describe Tracks::TrackComponent, type: :component do
     expect(rendered.css("img.cover-photo").count).to eq(1)
   end
 
+  it "links only the title in the track details" do
+    title_link = rendered.at_css("a.w-fit[data-prevent-play='true']")
+
+    expect(title_link.text.strip).to eq(track.title)
+    expect(title_link.next_element.text.strip).to eq("#{track.bpm} BPM · #{track.key} · #{track.genre}")
+    expect(title_link.next_element.ancestors("a").size).to eq(0)
+  end
+
   it "renders an icon if cover photo is not attached" do
     track.cover_photo.purge
     track.reload

@@ -1,6 +1,6 @@
 <% include_in_queue = track.preview.attached? %>
 
-<div id="<%= dom_id track %>" class="track flex justify-between items-center gap-2 w-full sm:w-auto rounded p-2 hover:bg-hover cursor-pointer"
+<div id="<%= dom_id track %>" class="track flex justify-between items-center gap-2 w-full sm:w-auto whitespace-nowrap rounded p-2 hover:bg-hover cursor-pointer"
   data-track-id="<%= track.id %>" data-action="click->audio#play"
   data-track-title="<%= track.title %>"
   data-track-image-url="<%= track.cover_photo.attached? ? track.cover_photo.url : "" %>"
@@ -19,15 +19,14 @@
   </div>
 
   <%# Data %>
-  <div class="flex-1 min-w-0 flex flex-col justify-between items-start">
-    <%= link_to track_path(id: track.slug_param), class: "w-full block", data: { prevent_play: true } do %>
-      <div class="text-base cursor-pointer hover:underline wrap-anywhere">
-        <%= track.title %>
-      </div>
-      <div class="text-secondary-txt text-xs wrap-anywhere">
-        <%= "#{track.bpm} BPM · #{track.key} · #{track.genre}" %>
-      </div>
+  <div class="flex-1 min-w-[1.5em] flex flex-col justify-between items-start">
+    <%= link_to track_path(id: track.slug_param), class: "w-fit max-w-full truncate text-base cursor-pointer hover:underline",
+      data: { prevent_play: true } do %>
+      <%= track.title %>
     <% end %>
+    <div class="max-w-full truncate text-xs text-secondary-txt">
+      <%= "#{track.bpm} BPM · #{track.key} · #{track.genre}" %>
+    </div>
   </div>
 
   <%# Tags %>
