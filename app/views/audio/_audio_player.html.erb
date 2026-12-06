@@ -1,5 +1,6 @@
 <div id="audio-player-controller" data-turbo-permanent class="hidden fixed bottom-0 left-0 w-full py-4 px-2 sm:px-4 lg:px-8"
   data-controller="audio-player" data-audio-player-target="container"
+  data-action="keydown.space@document->audio-player#togglePlaybackFromKeyboard"
   data-audio-player-audio-outlet="#audio-controller" data-audio-player-audio-queue-outlet="#audio-queue-controller">
   <div id="audio-queue-controller" data-controller="audio-queue" data-audio-queue-audio-outlet="#audio-controller"
     class="absolute bottom-full right-0 w-60 max-w-[calc(100%-1rem)] max-h-[60vh] overflow-y-auto mr-2 sm:mr-8">
