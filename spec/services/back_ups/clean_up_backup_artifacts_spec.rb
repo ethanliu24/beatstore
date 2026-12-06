@@ -37,10 +37,11 @@ RSpec.describe BackUps::CleanUpBackupArtifactsService do
 
   it "should raise an ArgumentError if backup is not successful" do
     allow(mock_backup).to receive(:ok?).and_return(false)
+    allow(mock_backup).to receive(:error).and_return("pg_dump: connection refused")
 
     expect {
       call_service
-    }.to raise_error(ArgumentError, "<backup> data dump is not successful")
+    }.to raise_error(ArgumentError, "Cannot clean up a failed dump: pg_dump: connection refused")
   end
 
   it "should raise an Errno::ENOENT if back up path doesn't exist" do

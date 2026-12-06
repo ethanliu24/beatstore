@@ -9,7 +9,7 @@ module BackUps
         end
 
         unless backup.ok?
-          raise ArgumentError, "<backup> data dump is not successful"
+          raise ArgumentError, "Cannot clean up a failed dump: #{backup.failure_message}"
         end
 
         unless File.exist?(backup.path)
