@@ -18,6 +18,19 @@ $ ./bin/deploy
 
 ## PostgreSQL
 
+### Backup fails with a `pg_dump` version mismatch
+
+The backup runs `pg_dump` inside the app container. The image defaults to PostgreSQL 18 client tools. Before a database major upgrade, set `POSTGRES_CLIENT_MAJOR` in `.env.production` to the target major version and deploy the app. A newer `pg_dump` can still back up the older server, so you can verify the version and run a fresh backup before upgrading PostgreSQL.
+
+After deploying, SSH into the VPS and check the container that runs the backup:
+
+```sh
+docker ps --filter name=beatstore
+docker exec CONTAINER_ID pg_dump --version
+```
+
+Replace `CONTAINER_ID` with the ID from `docker ps`. Confirm `pg_dump` reports the expected major version, then run a fresh backup and check that it succeeds.
+
 ### Set up
 1. First install PostgreSQL if haven't:
 2. If haven't, generate password using `openssl` and place it in credentials file
