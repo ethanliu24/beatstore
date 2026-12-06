@@ -91,6 +91,7 @@ builder:
   # # Pass arguments and secrets to the Docker build process
   args:
     RUBY_VERSION: 3.3.14
+    POSTGRES_CLIENT_MAJOR: "<%= ENV.fetch('POSTGRES_CLIENT_MAJOR', '18') %>"
   secrets:
     - RAILS_MASTER_KEY
   #   - GITHUB_TOKEN
