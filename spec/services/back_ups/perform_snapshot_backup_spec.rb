@@ -83,6 +83,7 @@ RSpec.describe BackUps::PerformSnapshotBackupService do
     context "when backup fails" do
       before do
         allow(backup).to receive(:ok?).and_return(false)
+        allow(backup).to receive(:error).and_return("pg_dump: server version mismatch\npg_dump: server 18; client 17\n")
       end
 
       it "reports the dump failure" do
@@ -91,7 +92,9 @@ RSpec.describe BackUps::PerformSnapshotBackupService do
         expect(Rails.error).to have_received(:report).with(
           an_instance_of(described_class::SnapshotBackupFailed)
         ) do |reported|
-          expect(reported.message).to eq("backup file dump result not ok")
+          expect(reported.message).to eq(
+            "pg_dump: server version mismatch\npg_dump: server 18; client 17"
+          )
         end
       end
 

@@ -73,7 +73,7 @@ RSpec.describe BackUps::UploadToCloudService do
 
     expect {
       call_service(backup: failed_backup)
-    }.to raise_error(ArgumentError, "<backup> data dump is not successful, cannot upload")
+    }.to raise_error(ArgumentError, "Cannot upload a failed dump: Unauthorized")
   end
 
   it "should emit a metric with fail status if any error occurs and reraise it" do
@@ -93,7 +93,10 @@ RSpec.describe BackUps::UploadToCloudService do
   it "should raise an error if db_key is not valid" do
     expect {
       call_service(backup: mock_backup, db_key: :invalid)
-    }.to raise_error(ArgumentError, "<db_key> 'invalid' is not a valid or defined database key, check config/database.yml")
+    }.to raise_error(
+      ArgumentError,
+      "No Google Drive backup folder is configured for database key :invalid. Supported keys are primary, queue, cable, cache, errors."
+    )
   end
 
   it "should allow db_key as both of type String and Symbol" do

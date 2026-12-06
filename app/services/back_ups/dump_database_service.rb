@@ -22,6 +22,10 @@ module BackUps
         @success
       end
 
+      def failure_message
+        error.to_s.strip.presence || message.to_s.strip.presence || "pg_dump exited without an error message"
+      end
+
       def dir
         path.nil? ? nil : File.dirname(@path)
       end

@@ -31,11 +31,11 @@ module BackUps
       end
 
       unless backup.ok?
-        raise ArgumentError, "<backup> data dump is not successful, cannot upload"
+        raise ArgumentError, "Cannot upload a failed dump: #{backup.failure_message}"
       end
 
       unless FOLDER_IDS.keys.include?(db_key)
-        raise ArgumentError, "<db_key> '#{db_key}' is not a valid or defined database key, check config/database.yml"
+        raise ArgumentError, "No Google Drive backup folder is configured for database key #{db_key.inspect}. Supported keys are #{FOLDER_IDS.keys.join(', ')}."
       end
 
       file = create_file(

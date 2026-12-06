@@ -15,12 +15,12 @@ module BackUps
           backup = DumpDatabaseService.new(config).perform
 
           unless backup.ok?
-            raise SnapshotBackupFailed, "backup file dump result not ok"
+            raise SnapshotBackupFailed, backup.failure_message
           end
 
           BackUps::UploadToCloudService.instance.call(backup, db_key:)
-        rescue SnapshotBackupFailed => e
-          raise e
+        rescue SnapshotBackupFailed
+          raise
         rescue => e
           raise SnapshotBackupFailed, e.message
         else
