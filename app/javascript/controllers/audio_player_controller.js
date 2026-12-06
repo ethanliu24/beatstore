@@ -24,15 +24,6 @@ export default class extends Controller {
       this.history = []; // history of track ids played
       this.historyIndex = null;
 
-      document.addEventListener("keydown", (e) => {
-        if (this.playerOpened()) {
-          if (e.key === " ") {
-            this.isPlaying() ? this.pauseAudio() : this.resumeAudio();
-            e.preventDefault();
-          }
-        }
-      });
-
       this.audioTarget.addEventListener("timeupdate", () => {
         if (this.audioTarget.duration > 0) {
           const percentage = (this.audioTarget.currentTime / this.audioTarget.duration) * 100;
@@ -78,6 +69,16 @@ export default class extends Controller {
 
   stopPropagation(e) {
     e.stopPropagation();
+  }
+
+  togglePlaybackFromKeyboard(event) {
+    if (event.defaultPrevented || this.containerTarget.classList.contains("hidden")) return;
+    if (event.target.isContentEditable || event.target.closest?.("input, textarea, select, button, summary, [role='button']")) return;
+
+    event.preventDefault();
+    if (event.repeat) return;
+
+    this.isPlaying() ? this.pauseAudio() : this.resumeAudio();
   }
 
   pauseAudio() {
